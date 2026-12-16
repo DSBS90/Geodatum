@@ -386,7 +386,12 @@
   .cel-linha small{ display:block; margin-top:2px; font-size:13px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .cel-linha > svg:last-child{ width:18px; height:18px; color:#A9A292; }
   .cel-cartao{ background:var(--accent-dark); color:#fff; border-radius:14px; padding:15px 16px; margin-bottom:12px; }
-  .cel-cartao b{ display:block; font-size:19px; font-weight:600; overflow-wrap:anywhere; }
+  .cel-cartao b{ display:block; flex:1; min-width:0; font-size:19px; font-weight:600; overflow-wrap:anywhere; }
+  #cel-renomear{ width:100%; min-height:44px; display:flex; align-items:center; gap:10px; padding:0; border:none; background:none; color:#fff; font-family:'Inter',sans-serif; text-align:left; }
+  #cel-renomear svg{ width:20px; height:20px; fill:none; stroke:#D5E3E1; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+  .cel-cartao input{ display:none; font-weight:600; }
+  .cel-cartao.editando input{ display:block; }
+  .cel-cartao.editando #cel-renomear{ display:none; }
   .cel-cartao span{ display:block; margin-top:4px; font-size:14px; color:#D5E3E1; }
   .cel-blocos{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
   .cel-bloco{ display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:12px; min-height:88px; padding:13px; border:1px solid var(--panel-border); border-radius:14px; background:#fff; color:var(--accent); font-family:'Inter',sans-serif; text-align:left; }
@@ -626,23 +631,26 @@
     <label>Fuso</label>
     <select id="f-fuso-utm" onchange="updateFusoUTM()">
       <option value="">Selecione o fuso…</option>
-      <option value="17">17 (84° a 78°W)</option>
-      <option value="18">18 (78° a 72°W)</option>
-      <option value="19">19 (72° a 66°W)</option>
-      <option value="20">20 (66° a 60°W)</option>
-      <option value="21">21 (60° a 54°W)</option>
-      <option value="22">22 (54° a 48°W)</option>
-      <option value="23">23 (48° a 42°W)</option>
-      <option value="24">24 (42° a 36°W)</option>
-      <option value="25">25 (36° a 30°W)</option>
+      <option value="17">17S (84° a 78°W)</option>
+      <option value="18">18S (78° a 72°W)</option>
+      <option value="19">19S (72° a 66°W)</option>
+      <option value="20">20S (66° a 60°W)</option>
+      <option value="21">21S (60° a 54°W)</option>
+      <option value="22">22S (54° a 48°W)</option>
+      <option value="23">23S (48° a 42°W)</option>
+      <option value="24">24S (42° a 36°W)</option>
+      <option value="25">25S (36° a 30°W)</option>
+      <optgroup label="Acima do Equador (RR, AP, norte do AM e PA)">
+        <option value="19N">19N (72° a 66°W)</option>
+        <option value="20N">20N (66° a 60°W)</option>
+        <option value="21N">21N (60° a 54°W)</option>
+        <option value="22N">22N (54° a 48°W)</option>
+      </optgroup>
     </select>
-    <label>Hemisfério</label>
-    <select id="f-hemisferio" onchange="updateHemisferio()">
-      <option value="sul" selected>Sul (abaixo do Equador)</option>
-      <option value="norte">Norte (acima do Equador: RR, AP, norte do AM e do PA)</option>
-    </select>
-    <div class="file-hint">Escolha o fuso e o hemisfério antes de importar.</div>
-    <div id="hemisferio-aviso" style="display:none; margin-top:8px; padding:8px; border:1px solid var(--danger); border-radius:6px; font-size:12px;">Este imóvel está acima do Equador. Para usar o Norte oficial do fuso Norte, mude o hemisfério.</div>
+    <!-- o hemisfério vem junto do fuso (20S, 20N); este campo só guarda a escolha -->
+    <select id="f-hemisferio" style="display:none !important"><option value="sul" selected>Sul</option><option value="norte">Norte</option></select>
+    <div class="file-hint">Escolha antes de importar.</div>
+    <div id="hemisferio-aviso" style="display:none; margin-top:8px; padding:8px; border:1px solid var(--danger); border-radius:6px; font-size:12px;">Este imóvel está acima do Equador. Para usar as coordenadas oficiais, escolha o fuso com N, por exemplo 20N.</div>
 
 
     <div class="section-title">Logo da empresa</div>
@@ -2132,7 +2140,15 @@ function updateHemisferio(){
    eixoPoints, estacas, loteAPoints, desmembramentoResult, desmembramentoPassiveShape, loteamentoResult,
    loteamentoPassiveShapes, loteamentoOriginalVertices, secoes, perfilData, corteAterroResult].forEach(anda);
   if(mudou){ undoStack = []; redoStack = []; desmHistory = []; desmRedo = []; } // o histórico tem coordenadas do outro hemisfério
+  const fusoAtual = parseInt(document.getElementById('f-fuso-utm').value, 10);
+  if(fusoAtual) marcaFuso(fusoAtual);
   render();
+}
+// mostra no campo o fuso com a letra do hemisfério em uso (20S ou 20N)
+function marcaFuso(zona){
+  const sel = document.getElementById('f-fuso-utm'), v = zona + (projHemisferioNorte ? 'N' : '');
+  if(!Array.from(sel.options).some(o=>o.value === v)) sel.add(new Option(zona + (projHemisferioNorte ? 'N' : 'S'), v)); // projeto antigo com fuso fora da lista
+  sel.value = v;
 }
 
 function useRtmManaus(){
@@ -2163,6 +2179,8 @@ function updateFusoUTM(){
   projIsRTMManaus = false;
   const statusEl = document.getElementById('rtm-manaus-status');
   if(statusEl) statusEl.style.display = 'none';
+  const norte = /N$/.test(val);
+  if(norte !== projHemisferioNorte){ document.getElementById('f-hemisferio').value = norte ? 'norte' : 'sul'; updateHemisferio(); return; }
   render();
 }
 
@@ -2796,14 +2814,14 @@ function ensureClockwiseKeepFirst(pts){
 }
 
 // ================= COLETA COM O GPS DO APARELHO =================
-// fuso (e hemisfério, se o projeto está vazio) pela posição, quando ainda não foi escolhido
+// fuso pela posição, quando ainda não foi escolhido; com o projeto vazio, acerta também a letra (S ou N)
 function gpsDefineFuso(lat, lon){
   const temDado = vertices.length || extraElevPoints.length || sigefPoints.length || importedLines.length || extraAreas.length;
   const hem = document.getElementById('f-hemisferio');
   if(!temDado && !projIsRTMManaus && (lat >= 0) !== (hem.value === 'norte')){ hem.value = lat >= 0 ? 'norte' : 'sul'; updateHemisferio(); }
   if(centralMeridianDeg !== null) return;
   const sel = document.getElementById('f-fuso-utm');
-  if(!sel.value){ const z = String(Math.floor((lon+180)/6)+1); if(Array.from(sel.options).some(o=>o.value === z)) sel.value = z; }
+  if(!sel.value){ const z = Math.floor((lon+180)/6)+1; if(z >= 17 && z <= 25) marcaFuso(z); }
   if(sel.value) updateFusoUTM(); else ensureCentralMeridian();
 }
 // média das leituras: as mais precisas pesam mais; as muito piores que a melhor saem
@@ -2843,7 +2861,13 @@ function gpsColetar(){
   const relogio = setInterval(mostra, 1000);
   const vigia = navigator.geolocation.watchPosition(p=>{
     const c = p.coords;
-    leituras.push({ lat:c.latitude, lon:c.longitude, prec: Math.max(c.accuracy || 999, 0.005) });
+    const nova = { lat:c.latitude, lon:c.longitude, prec: Math.max(c.accuracy || 999, 0.005) };
+    // a pessoa andou: leitura boa longe das anteriores descarta as do lugar antigo, senão a média cai no meio do caminho
+    if(leituras.length && nova.prec <= 2*Math.min(...leituras.map(l=>l.prec))){
+      const perto = leituras.filter(l=>Math.hypot((l.lat-nova.lat)*111320, (l.lon-nova.lon)*111320*Math.cos(nova.lat*Math.PI/180)) <= l.prec + nova.prec);
+      leituras.length = 0; leituras.push(...perto);
+    }
+    leituras.push(nova);
     if(leituras.length > 60) leituras.shift();
     mostra();
   }, e=>{
@@ -3333,7 +3357,7 @@ function mapaVerticesDoLote(){
   }
   const geo = vertices.map(v=>utmToLatLon(v.x, v.y, centralMeridianDeg, COORD_SOUTHERN_HEMISPHERE));
   if(geo.some(p=>!(p.lat > -35 && p.lat < 6.5 && p.lon > -75 && p.lon < -28))){
-    alert('Com o fuso e o hemisfério escolhidos, o lote cai fora do Brasil. Confira os dois na aba Projeto.'); return null;
+    alert('Com o fuso escolhido, o lote cai fora do Brasil. Confira o fuso na aba Projeto.'); return null;
   }
   const pts = geo.map(p=>mapaMercator(p.lat, p.lon));
   const xs = pts.map(p=>p.x), ys = pts.map(p=>p.y);
@@ -9600,9 +9624,9 @@ function aplicarProjeto(state){
         const impliedZone = (centralMeridianDeg + 183) / 6;
         const fusoEl = document.getElementById('f-fuso-utm');
         if(fusoEl && Number.isInteger(impliedZone) && impliedZone >= 17 && impliedZone <= 25){
-          fusoEl.value = String(impliedZone);
+          marcaFuso(impliedZone);
         }
-      }
+      }else document.getElementById('f-fuso-utm').value = ''; // sem fuso no projeto: não mostra o do anterior
       const f = state.fields || {};
       document.getElementById('f-nome').value = f.nome || '';
       document.getElementById('f-prop').value = f.prop || '';
@@ -14254,9 +14278,9 @@ if(celToque) (function(){
   const cheios = (el)=>{ const c = Array.from(el.querySelectorAll('input[type=text]')), n = c.filter(i=>i.value.trim()).length; return n ? `${n} de ${c.length} preenchidos` : 'Em branco'; };
 
   embrulha('projeto','guardados','Projetos guardados','relogio', ate(tit('projeto','Salvamento automático'), titulo), ()=>'Salvos sozinhos neste aparelho');
-  embrulha('projeto','fuso','Fuso e hemisfério','globo', ate(tit('projeto','Meridiano central (UTM)'), titulo), ()=>{
+  embrulha('projeto','fuso','Fuso UTM','globo', ate(tit('projeto','Meridiano central (UTM)'), titulo), ()=>{
     if(centralMeridianDeg === null) return 'Ainda não escolhido';
-    return projIsRTMManaus ? 'RTM Manaus' : `Fuso ${Math.round((centralMeridianDeg+183)/6)}, ${$('f-hemisferio').value === 'norte' ? 'norte' : 'sul'}`; });
+    return projIsRTMManaus ? 'RTM Manaus' : `${Math.round((centralMeridianDeg+183)/6)}${projHemisferioNorte ? 'N' : 'S'}`; });
   embrulha('projeto','logo','Logo da empresa','imagem', ate(tit('projeto','Logo da empresa'), titulo), ()=>companyLogoDataUrl ? 'Escolhida' : 'Sem logo');
   ate(tit('projeto','Projeto'), n=>titulo(n) || n.classList.contains('cel-sec')).forEach(n=>n.classList.add('cel-so-pc')); // salvar, abrir e desfazer ficam na tela inicial e no topo
 
@@ -14304,7 +14328,7 @@ if(celToque) (function(){
   paineis('aparencia')[0].before(chips);
   chips.addEventListener('click', ev=>{ const b = ev.target.closest('button'); if(b) ir('aparencia', b.dataset.sec); });
   const bloco = (acao, icone, nome)=>`<button class="cel-bloco" data-acao="${acao}">${svg(I[icone])}<b>${nome}</b></button>`;
-  const inicio = novo('div','cel-inicio','cel-so-app', `<div class="cel-cartao"><b></b><span></span></div><div class="cel-blocos">${bloco('coletar','importar','Coletar ponto')}${bloco('planta','planta','Ver planta')}${bloco('pdf','exportar','Enviar planta em PDF')}${bloco('salvar','salvar','Salvar projeto')}${bloco('abrir','abrir','Abrir projeto')}${bloco('novo','novo','Novo projeto')}</div>`);
+  const inicio = novo('div','cel-inicio','cel-so-app', `<div class="cel-cartao"><button id="cel-renomear" aria-label="Renomear projeto"><b></b>${svg(I.digitar)}</button><input type="text" id="cel-nome" aria-label="Nome do projeto" placeholder="Nome do projeto" autocomplete="off" autocapitalize="words" enterkeyhint="done"><span></span></div><div class="cel-blocos">${bloco('coletar','importar','Coletar ponto')}${bloco('planta','planta','Ver planta')}${bloco('pdf','exportar','Enviar planta em PDF')}${bloco('salvar','salvar','Salvar projeto')}${bloco('abrir','abrir','Abrir projeto')}${bloco('novo','novo','Novo projeto')}</div>`);
   paineis('projeto')[0].insertBefore(inicio, paineis('projeto')[0].firstChild);
   const credito = document.querySelector('.sidebar').lastElementChild; if(/Desenvolvido/.test(credito.textContent)) credito.classList.add('cel-credito');
 
@@ -14326,6 +14350,22 @@ if(celToque) (function(){
   inicio.addEventListener('click', ev=>{ const b = ev.target.closest('.cel-bloco'); if(b) ACOES[b.dataset.acao](b); });
 
   Object.values(secs).flat().forEach(s=>s.el.querySelectorAll('.file-hint').forEach(h=>{ if(!h.children.length && !h.id) h.textContent = h.textContent.replace(/\bClique\b/g,'Toque'); }));
+
+  // tocar no nome renomeia ali mesmo; é o mesmo campo "Denominação do imóvel"
+  const cartao = inicio.querySelector('.cel-cartao'), campoNome = $('cel-nome');
+  $('cel-renomear').onclick = ()=>{ campoNome.value = $('f-nome').value; cartao.classList.add('editando'); campoNome.focus(); campoNome.select(); };
+  function fechaNome(grava){
+    if(!cartao.classList.contains('editando')) return;
+    cartao.classList.remove('editando'); campoNome.blur();
+    const nome = campoNome.value.trim();
+    if(grava && nome !== $('f-nome').value.trim()){
+      $('f-nome').value = nome;
+      ['input','change'].forEach(t=>$('f-nome').dispatchEvent(new Event(t, { bubbles:true })));
+    }
+    atualiza();
+  }
+  campoNome.addEventListener('blur', ()=>fechaNome(true));
+  campoNome.addEventListener('keydown', ev=>{ if(ev.key === 'Enter'){ ev.preventDefault(); fechaNome(true); } else if(ev.key === 'Escape') fechaNome(false); });
 
   // ao terminar uma etapa do imóvel, vai direto pra seguinte
   secs.imovel.forEach((s,i)=>{
