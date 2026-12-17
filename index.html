@@ -441,7 +441,8 @@
   #lev-credito{ position:absolute; left:4px; bottom:3px; max-width:calc(100% - 80px); padding:1px 5px; background:rgba(255,255,255,0.75); font-size:10px; color:#333; }
   #lev-painel{ flex:0 0 auto; box-sizing:border-box; padding:12px 12px calc(12px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--panel-border); }
   #lev-num{ display:grid; grid-template-columns:1.15fr 1fr; gap:10px; }
-  #lev-num small{ display:block; font-size:13px; color:var(--muted); }
+  #lev-num > div{ min-width:0; }
+  #lev-num small{ display:block; font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   #lev-num b{ display:block; font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
   #lev-msg{ min-height:38px; margin:6px 0 8px; font-size:14px; line-height:19px; color:var(--ink-soft); }
   #lev-msg.alerta{ color:var(--danger); font-weight:600; }
@@ -530,6 +531,16 @@
   .cel-bloco.cel-largo{ min-height:72px; background:var(--verde); border-color:transparent; box-shadow:var(--sombra2), inset 0 1px 0 rgba(255,255,255,.18); }
   .cel-bloco.cel-largo:active{ background:var(--accent-dark); }
   .cel-bloco.cel-largo svg{ background:rgba(255,255,255,.17); color:#fff; }
+  .cel-bloco.cel-faixa{ grid-column:1 / -1; flex-direction:row; align-items:center; justify-content:flex-start; min-height:64px; }
+  body.cel-app #calc-transf-geo-fields .grid2{ display:block; }
+  .cel-puxa{ display:none; }
+  body.cel-app .cel-puxa{ display:flex; gap:8px; margin-bottom:12px; }
+  body.cel-app .sidebar .cel-puxa > *{ flex:1 1 0; min-width:0; width:auto; margin:0; padding:8px 10px; font-size:15px !important; }
+  .cel-puxa svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+  .cel-res, body.cel-app #calc-area-result, body.cel-app #calc-comp-result, body.cel-app #calc-mc-result{ margin-top:16px !important; padding:14px; border:none; border-radius:14px; background:var(--accent-soft); color:var(--ink); font-family:'Inter',sans-serif; font-size:15px; line-height:1.75; }
+  .cel-res small{ display:block; font-size:13px; line-height:1.4; color:var(--ink-soft); }
+  .cel-res b{ display:block; margin-bottom:10px; font-size:17px; font-weight:600; line-height:1.35; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .cel-res.erro{ background:#FBE9E6; color:#8E2A1F; line-height:1.45; }
   #cel-nav button{ transition:color .18s ease; } #cel-nav button span{ transition:background-color .2s ease; }
   body.cel-app #cel-nav{ border-top:none; box-shadow:0 -2px 14px rgba(18,63,50,.10); }
   .cel-chips button{ transition:transform .14s ease, background-color .18s ease; }
@@ -1495,18 +1506,15 @@
         <div><label>Norte (N)</label><input type="text" id="calc-transf-n" inputmode="decimal" placeholder="ex: 9633413,26"></div>
         <div><label>Este (E)</label><input type="text" id="calc-transf-e" inputmode="decimal" placeholder="ex: 761761,86"></div>
       </div>
-      <div class="grid2">
-        <div><label>Fuso UTM</label>
-          <select id="calc-transf-fuso">
-            <option value="17">17S</option><option value="18">18S</option><option value="19">19S</option>
-            <option value="20" selected>20S</option><option value="21">21S</option><option value="22">22S</option>
-            <option value="23">23S</option><option value="24">24S</option><option value="25">25S</option>
-          </select>
-        </div>
-        <div><label>Hemisfério</label>
-          <select id="calc-transf-hemis"><option value="sul" selected>Sul</option><option value="norte">Norte</option></select>
-        </div>
-      </div>
+      <label>Fuso UTM</label>
+      <select id="calc-transf-fuso">
+        <option value="17S">17S</option><option value="18S">18S</option><option value="19S">19S</option>
+        <option value="20S" selected>20S</option><option value="21S">21S</option><option value="22S">22S</option>
+        <option value="23S">23S</option><option value="24S">24S</option><option value="25S">25S</option>
+        <optgroup label="Acima do Equador (RR, AP, norte do AM e PA)">
+          <option value="19N">19N</option><option value="20N">20N</option><option value="21N">21N</option><option value="22N">22N</option>
+        </optgroup>
+      </select>
     </div>
     <div id="calc-transf-geo-fields" style="display:none;">
       <div class="grid2">
@@ -1517,8 +1525,8 @@
     <button class="btn btn-primary" style="margin-top:8px" onclick="calcTransformarCoordenada()">Transformar</button>
 
     <div class="section-title">Descobrir meridiano central</div>
-    <label>Longitude (graus decimais)</label>
-    <input type="text" id="calc-mc-lon" inputmode="decimal" placeholder="ex: -60,644462">
+    <label>Longitude</label>
+    <input type="text" id="calc-mc-lon" placeholder="ex: -60,644462 ou 60°38'40&quot;W">
     <button class="btn btn-ghost" style="margin-top:8px" onclick="calcMeridianoCentral()">Calcular</button>
     <div id="calc-mc-result" class="m1-note" style="display:none;"></div>
 
@@ -1540,7 +1548,7 @@
       <div><label>Este (E)</label><input type="text" id="calc-az-e" inputmode="decimal" placeholder="Este"></div>
     </div>
     <div class="grid2">
-      <div><label>Azimute (graus)</label><input type="text" id="calc-az-azimute" inputmode="decimal" placeholder="ex: 145,3025 ou 145°18'09&quot;"></div>
+      <div><label>Azimute (graus)</label><input type="text" id="calc-az-azimute" placeholder="145°18'09&quot; ou 145 18 09"></div>
       <div><label>Distância (m)</label><input type="text" id="calc-az-dist" inputmode="decimal" placeholder="metros"></div>
     </div>
     <button class="btn btn-ghost" style="margin-top:8px" onclick="calcPontoPorAzimute()">Calcular</button>
@@ -2450,35 +2458,22 @@ function computeAreaSGL(vertexList, centralMeridianDeg, isSouthern){
   return { ok:true, area: Math.abs(area2)/2, perimetro: per, pontos: enu };
 }
 
-function degToDMSGeo(absDeg){
-  const d = Math.floor(absDeg);
-  const mFloat = (absDeg-d)*60;
-  const m = Math.floor(mFloat);
-  const s = (mFloat-m)*60;
-  return `${d}°${String(m).padStart(2,'0')}'${s.toFixed(2).replace('.',',')}"`;
+// graus, minutos e segundos; arredonda antes de separar, senão sai 59'60"
+function grausGMS(absDeg, casas){
+  const u = 10**casas, t = Math.round(absDeg*3600*u), m = Math.floor(t/(60*u));
+  return `${Math.floor(m/60)}°${String(m%60).padStart(2,'0')}'${((t - m*60*u)/u).toFixed(casas).replace('.',',')}"`;
 }
+function degToDMSGeo(absDeg){ return grausGMS(absDeg, 2); }
 function formatLatDMS(deg){ return degToDMSGeo(Math.abs(deg)) + ' ' + (deg<0 ? 'S' : 'N'); }
 function formatLonDMS(deg){ return degToDMSGeo(Math.abs(deg)) + ' ' + (deg<0 ? 'W' : 'E'); }
 
-function degToDMSGeo4(absDeg){
-  const d = Math.floor(absDeg);
-  const mFloat = (absDeg-d)*60;
-  const m = Math.floor(mFloat);
-  const s = (mFloat-m)*60;
-  return `${d}°${String(m).padStart(2,'0')}'${s.toFixed(4).replace('.',',')}"`;
-}
+function degToDMSGeo4(absDeg){ return grausGMS(absDeg, 4); }
 function formatLatDMS4(deg){ return degToDMSGeo4(Math.abs(deg)) + ' ' + (deg<0 ? 'S' : 'N'); }
 function formatLonDMS4(deg){ return degToDMSGeo4(Math.abs(deg)) + ' ' + (deg<0 ? 'W' : 'E'); }
 
 // pedido específico do usuário (06/09): geográfica com até a 3ª casa
 // decimal (nem 2 como o padrão do app, nem 4 como o "DMS4" acima)
-function degToDMSGeo3(absDeg){
-  const d = Math.floor(absDeg);
-  const mFloat = (absDeg-d)*60;
-  const m = Math.floor(mFloat);
-  const s = (mFloat-m)*60;
-  return `${d}°${String(m).padStart(2,'0')}'${s.toFixed(3).replace('.',',')}"`;
-}
+function degToDMSGeo3(absDeg){ return grausGMS(absDeg, 3); }
 function formatLatDMS3(deg){ return degToDMSGeo3(Math.abs(deg)) + ' ' + (deg<0 ? 'S' : 'N'); }
 function formatLonDMS3(deg){ return degToDMSGeo3(Math.abs(deg)) + ' ' + (deg<0 ? 'W' : 'E'); }
 
@@ -2950,18 +2945,20 @@ function gpsMedia(leituras){
   return { lat: lat/sp, lon: lon/sp, prec: prec/sp, n: boas.length };
 }
 // "destino" (tela Levantamento): recebe a posição em vez de gravar direto no fim da lista
-function gpsColetar(destino){
+// "soPosicao" (Calculadora): só lê a posição, não grava ponto
+function gpsColetar(destino, soPosicao){
+  soPosicao = soPosicao === true;
   if(!navigator.geolocation){ alert('Este navegador não dá acesso ao GPS.'); return; }
   if(!window.isSecureContext){ alert('O GPS só funciona quando o programa é aberto pelo endereço https ou pelo aplicativo instalado.'); return; }
   const leituras = [], inicio = Date.now(); let trava = null, aberto = true;
   const fundo = document.createElement('div'); fundo.className = 'cel-folha'; fundo.id = 'gps-folha';
   fundo.innerHTML = `<div>
-    <div style="font-weight:600; font-size:16px;">Coletar ponto</div>
+    <div style="font-weight:600; font-size:16px;">${soPosicao ? 'Minha posição' : 'Coletar ponto'}</div>
     <div id="gps-prec" style="font-size:26px; font-weight:600; margin-top:8px;">Procurando…</div>
     <div id="gps-msg" style="color:var(--muted); font-size:13px;">Aceite o pedido de localização, se aparecer.</div>
-    <label style="margin-top:14px">Nome do ponto (opcional)</label><input type="text" id="gps-nome" style="font-size:16px" placeholder="M${vertices.length+1}">
-    <label>Confrontante (opcional)</label><input type="text" id="gps-conf" style="font-size:16px">
-    <button class="btn btn-export" id="gps-gravar" disabled>Gravar ponto</button>
+    <div style="margin-top:14px"${soPosicao ? ' hidden' : ''}><label>Nome do ponto (opcional)</label><input type="text" id="gps-nome" style="font-size:16px" placeholder="M${vertices.length+1}">
+    <label>Confrontante (opcional)</label><input type="text" id="gps-conf" style="font-size:16px"></div>
+    <button class="btn btn-export" id="gps-gravar" disabled>${soPosicao ? 'Usar esta posição' : 'Gravar ponto'}</button>
     <button class="btn btn-doc" id="gps-cancelar">Cancelar</button></div>`;
   document.body.appendChild(fundo);
   const el = id=>document.getElementById(id), gravar = el('gps-gravar');
@@ -2973,7 +2970,7 @@ function gpsColetar(destino){
     el('gps-prec').style.color = m.prec <= 0.1 ? '#1B7A3E' : (m.prec <= 10 ? '#8A6100' : 'var(--danger)');
     el('gps-msg').textContent = (m.prec > 100 ? 'Muito impreciso. Ligue a "Localização precisa" nas permissões do navegador e vá para céu aberto.' :
       m.prec <= 0.1 ? 'Precisão de receptor RTK, informada pelo aparelho.' :
-      seg < 10 ? `Fique parado, melhorando… (${seg} s)` : 'Pode gravar. Esperar mais em céu aberto pode melhorar.') + ` ${leituras.length} leitura(s).`;
+      seg < 10 ? `Fique parado, melhorando… (${seg} s)` : (soPosicao ? 'Pode usar.' : 'Pode gravar.') + ' Esperar mais em céu aberto pode melhorar.') + ` ${leituras.length} leitura(s).`;
     gravar.disabled = false; gravar.style.opacity = 1;
   };
   const relogio = setInterval(mostra, 1000);
@@ -2999,7 +2996,8 @@ function gpsColetar(destino){
   el('gps-cancelar').onclick = fechar;
   gravar.onclick = ()=>{
     const m = gpsMedia(leituras), nome = el('gps-nome').value.trim(), conf = el('gps-conf').value.trim();
-    if(m.prec > 20 && !confirm(`A precisão está em ${fmt(m.prec)} m. Gravar mesmo assim?`)) return;
+    if(m.prec > 20 && !confirm(`A precisão está em ${fmt(m.prec)} m. ${soPosicao ? 'Usar' : 'Gravar'} mesmo assim?`)) return;
+    if(soPosicao){ fechar(); destino(m); return; }
     const mcAqui = Math.floor((m.lon+180)/6)*6-177;
     if(centralMeridianDeg !== null && !projIsRTMManaus && mcAqui !== centralMeridianDeg && !confirm('Você está no fuso '+((mcAqui+183)/6)+', mas o projeto está no fuso '+((centralMeridianDeg+183)/6)+'. O ponto será gravado no fuso do projeto. Continuar?')) return;
     fechar();
@@ -3566,7 +3564,7 @@ function removeLocImage(){ locImageDataUrl = null; document.getElementById('loc-
 
 function distance(p1,p2){ return Math.sqrt((p2.x-p1.x)**2 + (p2.y-p1.y)**2); }
 function azimuthDeg(p1,p2){ const dE=p2.x-p1.x, dN=p2.y-p1.y; let az=Math.atan2(dE,dN)*180/Math.PI; if(az<0) az+=360; return az; }
-function degToDMS(deg){ const d=Math.floor(deg); const mF=(deg-d)*60; const m=Math.floor(mF); const s=Math.round((mF-m)*60); return `${d}°${String(m).padStart(2,'0')}'${String(s).padStart(2,'0')}"`; }
+function degToDMS(deg){ const t=((Math.round(deg*3600)%1296000)+1296000)%1296000, d2=n=>String(n).padStart(2,'0'); return `${Math.floor(t/3600)}°${d2(Math.floor(t/60)%60)}'${d2(t%60)}"`; }
 function shoelaceArea(pts){ let sum=0; for(let i=0;i<pts.length;i++){ const p1=pts[i],p2=pts[(i+1)%pts.length]; sum += (p1.x*p2.y - p2.x*p1.y); } return Math.abs(sum/2); }
 
 // fecho convexo (Andrew's monotone chain) — usado como "área a nivelar"
@@ -5453,7 +5451,23 @@ function renderCalcCanvas(points, lines){
   });
 }
 
-function setCalcDetails(html){
+// número como se escreve aqui: 9.633.413,26. "mil": um ponto só, com três casas
+// depois, também é de milhar (752.000 = 752 mil); nas distâncias ele é decimal.
+function calcNum(txt, mil){
+  let s = String(txt).replace(/[\s ]/g,'').replace(/m$/i,'');
+  if(s.includes(',')) s = s.replace(/\./g,'').replace(',','.');
+  else if((s.match(/\./g)||[]).length > 1 || (mil && /^-?\d{1,3}\.\d{3}$/.test(s))) s = s.replace(/\./g,'');
+  return s === '' ? NaN : Number(s);
+}
+const calcCampo = (id, mil)=>calcNum(document.getElementById(id).value, mil);
+// longitude sem sinal e sem letra: no Brasil é sempre oeste
+function calcLonOeste(txt){
+  const v = parseAnguloFlexivel(txt);
+  return v > 0 && !/[EL]\s*$/i.test(String(txt)) ? -v : v;
+}
+
+// "res" (lista de [nome, valor]) é o resultado para a tela do celular
+function setCalcDetails(html, res){
   const detailsEl = document.getElementById('calc-panel-details');
   if(!detailsEl) return;
   detailsEl.style.display = 'block';
@@ -5468,11 +5482,12 @@ function calcTransformarCoordenada(){
 
   let latRad, lonRad, entradaTxt;
   if(de === 'utm'){
-    const n = parseFloat(String(document.getElementById('calc-transf-n').value).replace(',','.'));
-    const e = parseFloat(String(document.getElementById('calc-transf-e').value).replace(',','.'));
+    const n = calcCampo('calc-transf-n', true);
+    const e = calcCampo('calc-transf-e', true);
     const fuso = parseFloat(document.getElementById('calc-transf-fuso').value);
-    const hemisSul = document.getElementById('calc-transf-hemis').value === 'sul';
+    const hemisSul = document.getElementById('calc-transf-fuso').value.endsWith('S');
     if(isNaN(n) || isNaN(e)){ setCalcDetails('Informe Norte e Este válidos.'); return; }
+    if(e < 100000 || e > 900000 || n < 0 || n > 10000000){ setCalcDetails(n >= 100000 && n <= 900000 && e > 900000 ? 'Norte e Este parecem trocados. Confira.' : 'Confira os valores: em UTM, o Este tem 6 dígitos e o Norte vai até 10.000.000.'); return; }
     const cm = fuso*6 - 183;
     const geo = utmToLatLon(e, n, cm, hemisSul, 0.9996, 500000, 10000000);
     latRad = geo.lat * Math.PI/180;
@@ -5480,8 +5495,8 @@ function calcTransformarCoordenada(){
     entradaTxt = `Entrada (UTM, ${datumIn}): N ${fmt(n,3)}m — E ${fmt(e,3)}m — Fuso ${fuso}${hemisSul?'S':'N'}`;
   }else{
     const latDeg = parseAnguloFlexivel(document.getElementById('calc-transf-lat').value);
-    const lonDeg = parseAnguloFlexivel(document.getElementById('calc-transf-lon').value);
-    if(latDeg==null || lonDeg==null){ setCalcDetails('Informe latitude e longitude válidas (graus decimais ou GMS, ex: 3°11\'13,6865").'); return; }
+    const lonDeg = calcLonOeste(document.getElementById('calc-transf-lon').value);
+    if(latDeg==null || lonDeg==null || Math.abs(latDeg) > 84 || Math.abs(lonDeg) > 180){ setCalcDetails('Informe latitude e longitude válidas (graus decimais ou GMS, ex: 3°11\'13,6865").'); return; }
     latRad = latDeg*Math.PI/180;
     lonRad = lonDeg*Math.PI/180;
     entradaTxt = `Entrada (Geográfica, ${datumIn}): ${formatLatDMS4(latDeg)} — ${formatLonDMS4(lonDeg)}`;
@@ -5492,16 +5507,18 @@ function calcTransformarCoordenada(){
     latRad = shifted.lat; lonRad = shifted.lon;
   }
 
-  let saidaTxt;
+  let saidaTxt, res;
   const latDegOut = latRad*180/Math.PI, lonDegOut = lonRad*180/Math.PI;
   if(para === 'geo'){
     saidaTxt = `Saída (Geográfica, ${datumOut}): ${formatLatDMS4(latDegOut)} — ${formatLonDMS4(lonDegOut)}`;
+    res = [['Latitude', formatLatDMS4(latDegOut)], ['Longitude', formatLonDMS4(lonDegOut)], ['Em graus decimais', latDegOut.toFixed(8)+', '+lonDegOut.toFixed(8)], ['Datum', datumOut]];
   }else{
     const fusoAuto = Math.floor((lonDegOut+180)/6)+1;
     const cmOut = fusoAuto*6 - 183;
     const hemisSul = latDegOut < 0;
     const u = latLonToUTM(latDegOut, lonDegOut, cmOut, hemisSul, 0.9996, 500000, 10000000);
     saidaTxt = `Saída (UTM, ${datumOut}): N ${fmt(u.northing,3)}m — E ${fmt(u.easting,3)}m — Fuso ${fusoAuto}${hemisSul?'S':'N'} (MC ${fmt(Math.abs(cmOut),0)}°${cmOut<0?'W':'E'})`;
+    res = [['Norte', fmt(u.northing,3)+' m'], ['Este', fmt(u.easting,3)+' m'], ['Fuso', `${fusoAuto}${hemisSul?'S':'N'} · meridiano central ${Math.abs(cmOut)}° ${cmOut<0?'W':'E'}`], ['Datum', datumOut]];
   }
 
   // pra desenhar sempre precisa de um par planar — usa a saída se for UTM, senão calcula um UTM auxiliar só pra plotar o ponto
@@ -5510,24 +5527,21 @@ function calcTransformarCoordenada(){
   const plotUTM = latLonToUTM(latDegOut, lonDegOut, cmPlot, latDegOut<0, 0.9996, 500000, 10000000);
 
   renderCalcCanvas([{ x:plotUTM.easting, y:plotUTM.northing, label:'Ponto', sublabels:[entradaTxt, saidaTxt] }], []);
-  setCalcDetails(`<b>Transformação de coordenadas</b><br>${entradaTxt}<br>${saidaTxt}`);
+  setCalcDetails(`<b>Transformação de coordenadas</b><br>${entradaTxt}<br>${saidaTxt}`, res);
 }
 
 function calcMeridianoCentral(){
   const resultEl = document.getElementById('calc-mc-result');
   resultEl.style.display = 'block';
-  const lon = parseFloat(String(document.getElementById('calc-mc-lon').value).replace(',','.'));
-  if(isNaN(lon) || lon < -180 || lon > 180){ resultEl.textContent = 'Informe uma longitude válida (entre -180 e 180°).'; return; }
+  const lon = calcLonOeste(document.getElementById('calc-mc-lon').value);
+  if(lon == null || lon < -180 || lon >= 180){ resultEl.textContent = 'Informe uma longitude válida (entre -180 e 180°).'; return; }
   const fuso = Math.floor((lon+180)/6)+1;
   const cm = fuso*6 - 183;
   resultEl.innerHTML = `Fuso UTM: <b>${fuso}</b> — Meridiano central: <b>${fmt(Math.abs(cm),0)}° ${cm<0?'W':'E'}</b> (${cm}°)`;
 }
 
 function calcDistancia(){
-  const n1 = parseFloat(String(document.getElementById('calc-dist-n1').value).replace(',','.'));
-  const e1 = parseFloat(String(document.getElementById('calc-dist-e1').value).replace(',','.'));
-  const n2 = parseFloat(String(document.getElementById('calc-dist-n2').value).replace(',','.'));
-  const e2 = parseFloat(String(document.getElementById('calc-dist-e2').value).replace(',','.'));
+  const n1 = calcCampo('calc-dist-n1'), e1 = calcCampo('calc-dist-e1'), n2 = calcCampo('calc-dist-n2'), e2 = calcCampo('calc-dist-e2');
   if([n1,e1,n2,e2].some(isNaN)){ setCalcDetails('Preencha os dois pontos (Norte e Este).'); return; }
   const dist = Math.hypot(e2-e1, n2-n1);
   const az = azimuthDeg({x:e1,y:n1}, {x:e2,y:n2});
@@ -5538,27 +5552,24 @@ function calcDistancia(){
     [{ x:e1, y:n1, label:'Ponto 1', sublabels:[p1txt] }, { x:e2, y:n2, label:'Ponto 2', sublabels:[p2txt] }],
     [{ p1:{x:e1,y:n1}, p2:{x:e2,y:n2}, label:linhaLabel }]
   );
-  setCalcDetails(`<b>Distância entre dois pontos</b><br>Ponto 1: ${p1txt}<br>Ponto 2: ${p2txt}<br>Distância: <b>${fmt(dist,3)}m</b> — Azimute (1→2): <b>${degToDMS(az)}</b>`);
+  setCalcDetails(`<b>Distância entre dois pontos</b><br>Ponto 1: ${p1txt}<br>Ponto 2: ${p2txt}<br>Distância: <b>${fmt(dist,3)}m</b> — Azimute (1→2): <b>${degToDMS(az)}</b>`,
+    [['Distância', fmt(dist,3)+' m'], ['Azimute do ponto 1 para o 2', dist > 0 ? degToDMS(az) : '—']]);
 }
 
 function parseAnguloFlexivel(str){
+  // aceita 145,3025 · 145°18'09" · 145 18 09 · 60°32'54"W
   str = String(str).trim();
-  const gms = str.match(/(-?\d+)[°º]\s*(\d+)['′]\s*([\d,.]+)/);
-  if(gms){
-    const d = parseFloat(gms[1]), m = parseFloat(gms[2]), s = parseFloat(gms[3].replace(',','.'));
-    const sign = d < 0 ? -1 : 1;
-    return sign*(Math.abs(d) + m/60 + s/3600);
-  }
-  const v = parseFloat(str.replace(',','.'));
-  return isNaN(v) ? null : v;
+  const p = (str.match(/\d+(?:[.,]\d+)?/g) || []).map(v=>parseFloat(v.replace(',','.')));
+  if(!p.length || p.length > 3 || p.slice(1).some(v=>v >= 60) || p.slice(0,-1).some(v=>v%1)) return null;
+  const v = p[0] + (p[1]||0)/60 + (p[2]||0)/3600;
+  return /^[-−–]/.test(str) || /[SWO]\s*$/i.test(str) ? -v : v;
 }
 
 function calcPontoPorAzimute(){
-  const n = parseFloat(String(document.getElementById('calc-az-n').value).replace(',','.'));
-  const e = parseFloat(String(document.getElementById('calc-az-e').value).replace(',','.'));
+  const n = calcCampo('calc-az-n'), e = calcCampo('calc-az-e');
   const azStr = document.getElementById('calc-az-azimute').value;
   const az = parseAnguloFlexivel(azStr);
-  const dist = parseFloat(String(document.getElementById('calc-az-dist').value).replace(',','.'));
+  const dist = calcCampo('calc-az-dist');
   if(isNaN(n) || isNaN(e) || az==null || isNaN(dist)){ setCalcDetails('Preencha ponto, azimute e distância.'); return; }
   const azRad = az*Math.PI/180;
   const novoN = n + dist*Math.cos(azRad);
@@ -5570,7 +5581,8 @@ function calcPontoPorAzimute(){
     [{ x:e, y:n, label:'Ponto conhecido', sublabels:[p1txt] }, { x:novoE, y:novoN, label:'Novo ponto', sublabels:[p2txt] }],
     [{ p1:{x:e,y:n}, p2:{x:novoE,y:novoN}, label:linhaLabel }]
   );
-  setCalcDetails(`<b>Ponto por azimute e distância</b><br>Ponto conhecido: ${p1txt}<br>Azimute: <b>${degToDMS(az)}</b> — Distância: <b>${fmt(dist,3)}m</b><br>Novo ponto: ${p2txt}`);
+  setCalcDetails(`<b>Ponto por azimute e distância</b><br>Ponto conhecido: ${p1txt}<br>Azimute: <b>${degToDMS(az)}</b> — Distância: <b>${fmt(dist,3)}m</b><br>Novo ponto: ${p2txt}`,
+    [['Norte', fmt(novoN,3)+' m'], ['Este', fmt(novoE,3)+' m'], ['Conta feita com', `azimute ${degToDMS(az)} e ${fmt(dist,3)} m`]]);
 }
 
 function calcAnguloDecParaGMS(){
@@ -5591,7 +5603,7 @@ function calcAnguloGMSParaDec(){
 const AREA_EM_M2 = { m2:1, ha:10000, km2:1000000, alqueire_paulista:24200, alqueire_mineiro:48400, acre:4046.8564224 };
 function calcConverterArea(){
   const resultEl = document.getElementById('calc-area-result');
-  const v = parseFloat(String(document.getElementById('calc-area-valor').value).replace(',','.'));
+  const v = calcCampo('calc-area-valor', true);
   const de = document.getElementById('calc-area-de').value;
   if(isNaN(v)){ resultEl.style.display = 'none'; return; }
   resultEl.style.display = 'block';
@@ -5610,7 +5622,7 @@ function calcConverterArea(){
 const COMPRIMENTO_EM_M = { m:1, pe:0.3048, jarda:0.9144, km:1000 };
 function calcConverterComprimento(){
   const resultEl = document.getElementById('calc-comp-result');
-  const v = parseFloat(String(document.getElementById('calc-comp-valor').value).replace(',','.'));
+  const v = calcCampo('calc-comp-valor');
   const de = document.getElementById('calc-comp-de').value;
   if(isNaN(v)){ resultEl.style.display = 'none'; return; }
   resultEl.style.display = 'block';
@@ -14573,7 +14585,10 @@ if(celToque) (function(){
     relogio:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', globo:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>', imagem:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 17l6-5 4 3 3-3 5 5"/>',
     areas:'<path d="M4 4h9v9H4zM11 11h9v9h-9z"/>', pessoa:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>', digitar:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>', soma:'<path d="M5 19V10M12 19V5M19 19v-6"/>'
   };
-  const ABAS = { projeto:'Projeto', importar:'Importar', imovel:'Imóvel', aparencia:'Aparência', planta:'Planta', exportar:'Exportar' };
+  const ABAS = { projeto:'Projeto', importar:'Importar', imovel:'Imóvel', aparencia:'Aparência', planta:'Planta', exportar:'Exportar', calculadora:'Calculadora' };
+  I.calculadora = '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>';
+  I.regua = '<path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/>';
+  I.rumo = '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>';
   const paineis = aba=>Array.from(document.querySelectorAll(`.tab-panel[data-tab="${aba}"]`));
 
   // ---- cada assunto vira uma tela curta: os mesmos campos, só embrulhados ----
@@ -14625,13 +14640,20 @@ if(celToque) (function(){
   embrulha('exportar','poligonal','Poligonal','', ate(tit('exportar','Poligonal'), titulo));
   paineis('exportar').forEach(p=>p.classList.add('cel-tudo'));
 
+  embrulha('calculadora','converter','Coordenadas','globo', ate(tit('calculadora','Transformação de coordenadas'), titulo), ()=>'UTM, latitude e longitude');
+  embrulha('calculadora','distancia','Distância','regua', ate(tit('calculadora','Distância entre dois pontos'), titulo), ()=>'Entre dois pontos, com o azimute');
+  embrulha('calculadora','azimute','Azimute e distância','rumo', ate(tit('calculadora','Ponto por azimute e distância'), titulo), ()=>'Acha o próximo ponto');
+  embrulha('calculadora','area','Área','areas', ate(tit('calculadora','Conversão de área'), titulo), ()=>'m², hectare, alqueire e acre');
+  embrulha('calculadora','comprimento','Comprimento','soma', ate(tit('calculadora','Conversão de comprimento'), titulo), ()=>'Metro, km, pé e jarda');
+  embrulha('calculadora','fuso','Descobrir o fuso','importar', ate(tit('calculadora','Descobrir meridiano central'), n=>titulo(n) || n.classList.contains('cel-sec')), ()=>'Pela posição ou pela longitude');
+
   // ---- topo, menu de baixo, listas e tela inicial ----
   const novo = (tag, id, cls, html)=>{ const e = document.createElement(tag); if(id) e.id = id; if(cls) e.className = cls; e.innerHTML = html; return e; };
   const topo = novo('header','cel-topo','', `<button id="cel-volta" aria-label="Voltar">${svg(I.voltar)}</button><h2></h2><button id="cel-desfaz" aria-label="Desfazer">${svg(I.desfazer)}</button><button id="cel-refaz" aria-label="Refazer">${svg(I.refazer)}</button>`);
   document.body.insertBefore(topo, document.body.firstChild);
-  const nav = novo('nav','cel-nav','', Object.keys(ABAS).map(a=>`<button data-aba="${a}"><span>${svg(I[a])}</span>${ABAS[a]}</button>`).join(''));
+  const nav = novo('nav','cel-nav','', Object.keys(ABAS).filter(a=>a !== 'calculadora').map(a=>`<button data-aba="${a}"><span>${svg(I[a])}</span>${ABAS[a]}</button>`).join(''));
   $('cel-barra').after(nav);
-  ['projeto','importar','imovel'].forEach(a=>{
+  ['projeto','importar','imovel','calculadora'].forEach(a=>{
     const l = novo('div','','cel-lista cel-so-app', secs[a].map(s=>`<button class="cel-linha" data-sec="${s.id}">${svg(I[s.icone])}<div><b>${s.nome}</b><small></small></div>${svg(I.ir)}</button>`).join(''));
     const p = paineis(a)[0], gps = $('gps-secao');
     if(a === 'importar') gps.after(l); else p.insertBefore(l, p.firstChild);
@@ -14642,12 +14664,12 @@ if(celToque) (function(){
   paineis('aparencia')[0].before(chips);
   chips.addEventListener('click', ev=>{ const b = ev.target.closest('button'); if(b) ir('aparencia', b.dataset.sec); });
   const bloco = (acao, icone, nome)=>`<button class="cel-bloco" data-acao="${acao}">${svg(I[icone])}<b>${nome}</b></button>`;
-  const inicio = novo('div','cel-inicio','cel-so-app', `<div class="cel-cartao"><button id="cel-renomear" aria-label="Renomear projeto"><b></b>${svg(I.digitar)}</button><input type="text" id="cel-nome" aria-label="Nome do projeto" placeholder="Nome do projeto" autocomplete="off" autocapitalize="words" enterkeyhint="done"><span></span></div><div class="cel-blocos">${bloco('levantar','areas','Levantamento com GPS').replace('cel-bloco','cel-bloco cel-largo')}${bloco('coletar','importar','Coletar ponto')}${bloco('planta','planta','Ver planta')}${bloco('pdf','exportar','Enviar planta em PDF')}${bloco('salvar','salvar','Salvar projeto')}${bloco('abrir','abrir','Abrir projeto')}${bloco('novo','novo','Novo projeto')}</div>`);
+  const inicio = novo('div','cel-inicio','cel-so-app', `<div class="cel-cartao"><button id="cel-renomear" aria-label="Renomear projeto"><b></b>${svg(I.digitar)}</button><input type="text" id="cel-nome" aria-label="Nome do projeto" placeholder="Nome do projeto" autocomplete="off" autocapitalize="words" enterkeyhint="done"><span></span></div><div class="cel-blocos">${bloco('levantar','areas','Levantamento com GPS').replace('cel-bloco','cel-bloco cel-largo')}${bloco('calculadora','calculadora','Calculadora').replace('cel-bloco','cel-bloco cel-faixa')}${bloco('coletar','importar','Coletar ponto')}${bloco('planta','planta','Ver planta')}${bloco('pdf','exportar','Enviar planta em PDF')}${bloco('salvar','salvar','Salvar projeto')}${bloco('abrir','abrir','Abrir projeto')}${bloco('novo','novo','Novo projeto')}</div>`);
   paineis('projeto')[0].insertBefore(inicio, paineis('projeto')[0].firstChild);
   const credito = document.querySelector('.sidebar').lastElementChild; if(/Desenvolvido/.test(credito.textContent)) credito.classList.add('cel-credito');
 
   const ACOES = {
-    levantar: ()=>levAbrir(), coletar: ()=>gpsColetar(), planta: ()=>ir('planta'), salvar: ()=>saveProject(), abrir: ()=>$('f-project').click(),
+    levantar: ()=>levAbrir(), calculadora: ()=>ir('calculadora'), coletar: ()=>gpsColetar(), planta: ()=>ir('planta'), salvar: ()=>saveProject(), abrir: ()=>$('f-project').click(),
     pdf: async b=>{
       if(vertices.length < 3){ autoFaixa('A planta precisa de pelo menos 3 pontos.', [['Adicionar pontos', ()=>ir('importar')]]); return; }
       const t = b.querySelector('b'), antes = t.textContent; t.textContent = 'Gerando…'; b.disabled = true;
@@ -14696,7 +14718,7 @@ if(celToque) (function(){
       <div id="lev-painel"><div id="lev-num"><div><small id="lev-ra">Área</small><b id="lev-area"></b></div><div><small id="lev-rp">Perímetro</small><b id="lev-perim"></b></div></div><div id="lev-msg" role="status"></div>
       <div id="lev-botoes"><button class="forte" id="lev-ponto">Marcar ponto</button><button class="forte" id="lev-anda">Caminhar</button><button id="lev-medir">${svg(I.regua)}Medir</button><button id="lev-desfaz">${svg(I.desfazer)}Desfazer</button><button id="lev-croqui">${svg(I.exportar)}Croqui</button></div></div>`);
     document.body.appendChild(el);
-    lev = { el, cv:el.querySelector('canvas'), x:0.35, y:0.53, z:4, segue:true, pos:null, trilha:null, medida:null, quadros:new Map(), teto:new Map(), aviso:'', mc:-63, dedos:new Map(), leituraEm:0 };
+    lev = { el, cv:el.querySelector('canvas'), x:0.35, y:0.53, z:4, segue:true, pos:null, trilha:null, medida:null, sel:[], quadros:new Map(), teto:new Map(), aviso:'', mc:-63, dedos:new Map(), leituraEm:0 };
     if(vertices.length) levVerTudo(true);
     lev.vigia = navigator.geolocation ? navigator.geolocation.watchPosition(levPosicao, levSemGps, { enableHighAccuracy:true, maximumAge:0, timeout:30000 }) : null;
     if(lev.vigia === null || !window.isSecureContext) $('lev-gps').textContent = 'GPS indisponível';
@@ -14708,8 +14730,8 @@ if(celToque) (function(){
     $('lev-tudo').onclick = ()=>levVerTudo();
     $('lev-ponto').onclick = levMarca;
     $('lev-anda').onclick = ()=>lev.trilha ? levTermina() : levComeca();
-    $('lev-medir').onclick = ()=>{ lev.medida = lev.medida ? null : []; lev.aviso = ''; levAtualiza(); };
-    $('lev-desfaz').onclick = ()=>{ lev.aviso = ''; if(lev.medida) lev.medida.pop(); else undoAction(); levAtualiza(); };
+    $('lev-medir').onclick = ()=>{ lev.sel = []; lev.medida = lev.medida ? null : []; lev.aviso = ''; levAtualiza(); };
+    $('lev-desfaz').onclick = ()=>{ lev.aviso = ''; if(lev.medida) lev.medida.pop(); else { lev.sel = []; undoAction(); } levAtualiza(); };
     $('lev-croqui').onclick = levFolhaCroqui;
     levDedos(); history.pushState({ cel:1 }, '');
     let guardada = null; try{ guardada = JSON.parse(localStorage.getItem(LEV_GUARDA)); }catch(e){}
@@ -14736,14 +14758,14 @@ if(celToque) (function(){
     if(document.hidden){ lev.sumiu = Date.now(); return; }
     levAcesa();
     const s = lev.sumiu ? Math.round((Date.now()-lev.sumiu)/1000) : 0; lev.sumiu = 0;
-    if(lev.trilha && s > 5){ lev.aviso = `A tela ficou apagada ou em outro app por ${s < 90 ? s+' s' : Math.round(s/60)+' min'}. Esse trecho não foi gravado: volte até onde parou.`; levAtualiza(); }
+    if(lev.trilha && s > 5){ lev.sel = []; lev.aviso = `A tela ficou apagada ou em outro app por ${s < 90 ? s+' s' : Math.round(s/60)+' min'}. Esse trecho não foi gravado: volte até onde parou.`; levAtualiza(); }
   });
 
   // ---- GPS ----
   function levSemGps(e){
     if(!lev || (lev.pos && Date.now()-lev.leituraEm < 30000)) return;
     $('lev-gps').textContent = e.code === 1 ? 'Localização bloqueada' : 'Sem sinal de GPS';
-    if(e.code === 1){ lev.aviso = 'Libere a localização para este programa nas configurações do celular e abra de novo.'; levAtualiza(); }
+    if(e.code === 1){ lev.sel = []; lev.aviso = 'Libere a localização para este programa nas configurações do celular e abra de novo.'; levAtualiza(); }
   }
   function levPosicao(p){
     if(!lev) return;
@@ -14751,7 +14773,7 @@ if(celToque) (function(){
     lev.pos = nova; lev.leituraEm = nova.t; if(!vertices.length && !lev.trilha) lev.mc = Math.floor((nova.lon+180)/6)*6-177;
     $('lev-gps').textContent = 'GPS ± ' + fmt(nova.prec, nova.prec < 1 ? 2 : 0) + ' m' + (nova.prec > 20 ? ' (fraco)' : '');
     if(lev.trilha && !$('gps-folha')) levAnda(nova);
-    if(lev.segue && !lev.medida){ if(primeira && lev.z < 16) lev.z = 18; levCentra(nova); }
+    if(lev.segue && !lev.medida && lev.sel.length < 2){ if(primeira && lev.z < 16) lev.z = 18; levCentra(nova); }
     levAtualiza();
   }
   function levAnda(n){
@@ -14779,6 +14801,7 @@ if(celToque) (function(){
     if(!lev.trilha && !levPode()) return;
     gpsColetar((m, nome, conf)=>{
       if(!lev) return;
+      lev.sel = [];
       const p = { lat:m.lat, lon:m.lon, prec:m.prec, n:m.n, nome, conf, t:Date.now() };
       if(lev.trilha){ lev.trilha.push({ ...p, fixo:1 }); levGuarda(); lev.aviso = `Canto marcado (± ${fmt(m.prec)} m). Continue andando.`; }
       else { // o aviso de fuso diferente já foi dado na janela de coleta
@@ -14791,7 +14814,7 @@ if(celToque) (function(){
   function levComeca(){
     if(!lev.pos){ lev.aviso = 'Espere o GPS encontrar a sua posição.'; levAtualiza(); return; }
     if(!levPode() || !levFusoCerto(lev.pos.lon)) return;
-    lev.trilha = []; lev.medida = null; lev.aviso = ''; lev.segue = true; levAnda({ ...lev.pos, t:Date.now() }); levCentra(lev.pos); levAtualiza();
+    lev.trilha = []; lev.medida = null; lev.sel = []; lev.aviso = ''; lev.segue = true; levAnda({ ...lev.pos, t:Date.now() }); levCentra(lev.pos); levAtualiza();
   }
   // tira os pontos que não mudam o desenho do trajeto (até 2 m de diferença)
   function levSimples(p, tol){
@@ -14801,7 +14824,7 @@ if(celToque) (function(){
     return pior <= tol ? [a, b] : levSimples(p.slice(0, i0+1), tol).slice(0,-1).concat(levSimples(p.slice(i0), tol));
   }
   function levTermina(){
-    const t = lev.trilha; lev.trilha = null; lev.fraco = false;
+    const t = lev.trilha; lev.trilha = null; lev.sel = []; lev.fraco = false;
     try{ localStorage.removeItem(LEV_GUARDA); }catch(e){}
     if(!t.length){ lev.aviso = 'Nenhum ponto foi gravado na caminhada.'; levAtualiza(); return; }
     gpsDefineFuso(t[0].lat, t[0].lon);
@@ -14817,27 +14840,58 @@ if(celToque) (function(){
     levVerTudo(); levAtualiza();
   }
 
+  // ---- tocar num ponto: um mostra a distância até você, ao vivo; dois mostram a distância entre eles ----
+  function levAlvos(){
+    const g = levVertGeo(); let c = 0;
+    return vertices.map((v,i)=>({ k:'v'+i, nome:vLabel(i), p:v, geo:g[i], prec:v.gps ? v.gps.prec : 0 }))
+      .concat((lev.trilha || []).map((q,i)=>q.fixo ? { k:'t'+i, nome:q.nome || 'Canto '+(++c), p:levUTM(q), geo:q, prec:q.prec } : null).filter(Boolean));
+  }
+  const levEscolhidos = ()=>{ if(!lev.sel.length) return []; const a = levAlvos(); return lev.sel.map(k=>a.find(x=>x.k === k)).filter(Boolean); };
+  function levToca(p){
+    const perto = levAlvos().map(a=>{ const t = levTela(levMerc(a.geo.lat,a.geo.lon)); return { k:a.k, d:Math.hypot(t.x-p.x, t.y-p.y) }; }).sort((a,b)=>a.d-b.d)[0];
+    if(!perto || perto.d > 28){ if(!lev.sel.length) return; lev.sel = []; }
+    else if(lev.sel.includes(perto.k)) lev.sel = lev.sel.filter(k=>k !== perto.k); // tocar de novo solta
+    else lev.sel = lev.sel.length === 1 ? [lev.sel[0], perto.k] : [perto.k];
+    lev.aviso = ''; levAtualiza();
+  }
+  // a medida do momento: { de, ate (pontos), d (metros), prec }
+  function levMedeSel(){
+    const s = levEscolhidos(); if(!s.length) return null;
+    if(s.length > 1) return { s, de:s[0].p, ate:s[1].p, d:distance(s[0].p, s[1].p), prec:Math.hypot(s[0].prec, s[1].prec) };
+    if(!lev.pos) return { s };
+    const eu = levUTM(lev.pos); return { s, de:eu, ate:s[0].p, d:distance(eu, s[0].p), prec:Math.hypot(lev.pos.prec, s[0].prec) };
+  }
+  const levDist = r=>r.s.length > 1 || r.prec < 1 ? fmt(r.d) + ' m' : levTam(r.d);
+
   // ---- números e mensagens ----
   function levAtualiza(){
     if(!lev) return;
     const t = lev.trilha, pts = t ? vertices.concat(t.map(levUTM)) : vertices, n = pts.length, med = lev.medida;
+    const sel = med ? null : levMedeSel();
     let rot = ['Área','Perímetro'], a = n > 2 ? shoelaceArea(pts) : 0, comp = pts.reduce((s,p,i)=>i ? s+distance(pts[i-1],p) : 0, 0), per = n > 2 ? comp + distance(pts[n-1], pts[0]) : comp, msg = '';
     if(med){
       const m = med.map(levUTM), soma = m.reduce((s,p,i)=>i ? s+distance(m[i-1],p) : 0, 0), ult = m.length > 1 ? distance(m[m.length-2], m[m.length-1]) : 0;
       rot = ['Distância', m.length > 2 ? 'Total' : 'Azimute']; $('lev-area').textContent = fmt(ult) + ' m';
       $('lev-perim').textContent = m.length > 2 ? fmt(soma) + ' m' : (m.length === 2 ? croquiAzimute(m[0], m[1]) : '–');
       msg = m.length < 2 ? 'Toque em dois lugares do mapa. Perto de um ponto marcado, a medida gruda nele.' : (m.length > 2 ? `Área dentro da medida: ${fmt(shoelaceArea(m),0)} m².` : 'Toque em mais lugares para somar, ou em Medir para sair.');
+    } else if(sel){
+      const um = sel.s.length < 2, margem = sel.prec ? ` Margem de ± ${fmt(sel.prec, sel.prec < 1 ? 2 : 0)} m.` : '';
+      rot = [um ? `De você até ${sel.s[0].nome}` : `De ${sel.s[0].nome} até ${sel.s[1].nome}`, 'Azimute'];
+      $('lev-area').textContent = sel.de ? levDist(sel) : '–'; $('lev-perim').textContent = sel.de && sel.d > 0.01 ? croquiAzimute(sel.de, sel.ate) : '–';
+      msg = lev.fraco ? 'Sinal fraco. Pare em céu aberto até melhorar.' : !sel.de ? 'Esperando o GPS. Toque em outro ponto para medir entre os dois.' :
+        um ? (sel.d <= sel.prec ? 'Você já está no ponto, dentro da margem do GPS.' : margem.trim()) + ' Toque em outro ponto para medir entre os dois.' : margem.trim() + ' Toque fora dos pontos para sair.';
+      msg = msg.trim();
     } else {
       $('lev-area').textContent = n > 2 ? fmt(a, a < 1000 ? 1 : 0) + ' m²' : '–'; $('lev-perim').textContent = n > 1 ? levTam(per) : '–';
       const ult = pts[n-1], aqui = lev.pos && n ? distance(levUTM(lev.pos), ult) : null, ha = a >= 10000 ? ` ${fmt(a/10000,2)} ha.` : '';
       if(t) msg = lev.fraco ? 'Sinal fraco. Pare em céu aberto até melhorar.' : `Gravando: ${levTam(t.reduce((s,p,i)=>i ? s+levMetros(t[i-1],p) : 0, 0))} andados.${ha} Deixe a tela acesa.`;
       else if(n > 2 && n < 400 && polygonSelfIntersects(pts)) msg = 'O contorno se cruza, então a área está errada. Confira a ordem dos pontos.';
       else if(!n) msg = 'Marque cada canto parado, ou toque em Caminhar e ande pela divisa.';
-      else msg = `${pontos(n)}.${ha}` + (aqui !== null ? ` Você está a ${levTam(aqui)} do último.` : '');
+      else msg = `${pontos(n)}.${ha}` + (aqui !== null ? ` Você está a ${levTam(aqui)} do último.` : '') + ' Toque num ponto para medir.';
     }
     const alerta = /^(O contorno|Sinal fraco)/.test(msg) || /^(A tela|Libere)/.test(lev.aviso);
     $('lev-ra').textContent = rot[0]; $('lev-rp').textContent = rot[1];
-    $('lev-msg').textContent = lev.aviso && !med ? lev.aviso + (/^O contorno/.test(msg) ? ' ' + msg : '') : msg; $('lev-msg').classList.toggle('alerta', alerta);
+    $('lev-msg').textContent = lev.aviso && !med && !sel ? lev.aviso + (/^O contorno/.test(msg) ? ' ' + msg : '') : msg; $('lev-msg').classList.toggle('alerta', alerta);
     $('lev-ponto').textContent = t ? 'Marcar canto' : 'Marcar ponto'; $('lev-anda').textContent = t ? 'Terminar' : 'Caminhar'; $('lev-anda').classList.toggle('parar', !!t);
     $('lev-medir').classList.toggle('ativo', !!med); $('lev-medir').setAttribute('aria-pressed', !!med);
     $('lev-desfaz').disabled = med ? !med.length : (!!t || !undoStack.length); $('lev-croqui').disabled = !!t || (vertices.length < 3);
@@ -14854,8 +14908,9 @@ if(celToque) (function(){
   function levVerTudo(manual){
     const g = levVertGeo().concat(lev.trilha || []); if(!g.length) return;
     const m = g.map(p=>levMerc(p.lat,p.lon)), xs = m.map(p=>p.x), ys = m.map(p=>p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    lev.x = (x0+x1)/2; lev.y = (y0+y1)/2; const w = lev.cv.clientWidth-90, h = lev.cv.clientHeight-130;
+    lev.x = (x0+x1)/2; lev.y = (y0+y1)/2; const w = lev.cv.clientWidth-120, h = lev.cv.clientHeight-130;
     lev.z = Math.max(3, Math.min(19.5, Math.log2(Math.min(w/Math.max(x1-x0,1e-9), h/Math.max(y1-y0,1e-9))/256)));
+    lev.x += 15/levMundo(); // folga maior à direita: nenhum ponto fica atrás dos botões do mapa
     lev.segue = false; $('lev-eu').classList.remove('ativo'); levPinta();
   }
   // até que zoom a Esri tem imagem de verdade neste lugar
@@ -14888,7 +14943,7 @@ if(celToque) (function(){
     }
     g.lineJoin = g.lineCap = 'round';
     const linha = (p, fecha, cor, larg)=>{ if(p.length < 2) return; g.beginPath(); p.forEach((q,i)=>i ? g.lineTo(q.x,q.y) : g.moveTo(q.x,q.y)); if(fecha) g.closePath(); g.lineWidth = larg+3; g.strokeStyle = 'rgba(0,0,0,0.6)'; g.stroke(); g.lineWidth = larg; g.strokeStyle = cor; g.stroke(); };
-    const placa = (t, x, y, cor)=>{ g.font = '600 12px Inter, Arial, sans-serif'; const w = g.measureText(t).width+8; g.fillStyle = cor || 'rgba(255,255,255,0.92)'; g.fillRect(x-w/2, y-9, w, 18); g.fillStyle = cor ? '#fff' : '#1B1B1B'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y+0.5); };
+    const placa = (t, x, y, cor)=>{ g.font = '600 12px Inter, Arial, sans-serif'; const w = g.measureText(t).width+8; x = Math.max(w/2+3, Math.min(W-w/2-3, x)); g.fillStyle = cor || 'rgba(255,255,255,0.92)'; g.fillRect(x-w/2, y-9, w, 18); g.fillStyle = cor ? '#fff' : '#1B1B1B'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y+0.5); };
     const pv = levVertGeo().map(p=>levTela(levMerc(p.lat,p.lon))), t = lev.trilha, pt = t ? t.map(p=>levTela(levMerc(p.lat,p.lon))) : [];
     if(pv.length > 2 && !t){ g.beginPath(); pv.forEach((q,i)=>i ? g.lineTo(q.x,q.y) : g.moveTo(q.x,q.y)); g.closePath(); g.fillStyle = 'rgba(255,225,77,0.16)'; g.fill(); }
     linha(pv, pv.length > 2 && !t, '#FFE14D', 3);
@@ -14899,6 +14954,13 @@ if(celToque) (function(){
     pt.forEach((q,i)=>{ if(t[i].fixo) bola(q, 6, '#fff', '#C00000'); });
     if(lev.medida){ const m = lev.medida.map(p=>levTela(levMerc(p.lat,p.lon))), u = lev.medida.map(levUTM); linha(m, false, '#36D1FF', 3); m.forEach((q,i)=>{ bola(q, 6, '#36D1FF', '#0B3B4A'); if(i) placa(fmt(distance(u[i-1],u[i]))+' m', (q.x+m[i-1].x)/2, (q.y+m[i-1].y)/2, '#0B4A5E'); }); }
     if(lev.pos){ const q = levTela(levMerc(lev.pos.lat,lev.pos.lon)), r = lev.pos.prec/(40075016.7*Math.cos(lev.pos.lat*RAIO))*levMundo(); g.beginPath(); g.arc(q.x,q.y,Math.min(r,3000),0,7); g.fillStyle = 'rgba(40,120,255,0.16)'; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(40,120,255,0.7)'; g.stroke(); bola(q, 8, '#2878FF', '#fff'); }
+    const r = lev.medida ? null : levMedeSel();
+    if(r){
+      const m = r.s.map(x=>levTela(levMerc(x.geo.lat,x.geo.lon))), eu = r.s.length < 2 && lev.pos ? levTela(levMerc(lev.pos.lat,lev.pos.lon)) : null, ini = eu || m[0], fim = eu ? m[0] : m[1];
+      if(fim){ if(eu) g.setLineDash([9,9]); linha([ini,fim], false, '#36D1FF', 3); g.setLineDash([]); if(eu) bola(eu, 8, '#2878FF', '#fff'); }
+      m.forEach((q,i)=>{ bola(q, 9, '#36D1FF', '#0B3B4A'); placa(r.s[i].nome, q.x, q.y-22, '#0B4A5E'); });
+      if(fim && Math.hypot(fim.x-ini.x, fim.y-ini.y) > 70) placa(levDist(r), (ini.x+fim.x)/2, (ini.y+fim.y)/2, '#0B4A5E');
+    }
   }
   function levDedos(){
     const cv = lev.cv, dd = lev.dedos; let anda = 0, pinca = null;
@@ -14915,7 +14977,8 @@ if(celToque) (function(){
     const solta = ev=>{
       if(!dd.delete(ev.pointerId)) return;
       pinca = dd.size === 2 ? par() : null;
-      if(ev.type !== 'pointerup' || dd.size || anda >= 8 || !lev.medida) return;
+      if(ev.type !== 'pointerup' || dd.size || anda >= 8) return;
+      if(!lev.medida){ levToca(pos(ev)); return; }
       const p = pos(ev), perto = levVertGeo().concat(lev.pos ? [lev.pos] : []).map(q=>({ q, t:levTela(levMerc(q.lat,q.lon)) })).map(o=>({ q:o.q, d:Math.hypot(o.t.x-p.x, o.t.y-p.y) })).sort((a,b)=>a.d-b.d)[0];
       const g = perto && perto.d < 24 ? perto.q : levGeo(levChao(p.x,p.y));
       if(!vertices.length && !lev.pos) lev.mc = Math.floor((g.lon+180)/6)*6-177;
@@ -14947,6 +15010,78 @@ if(celToque) (function(){
     });
   }
 
+  // ---- Calculadora: as contas são as mesmas; aqui entram a posição do GPS, os pontos do projeto e o resultado na própria tela ----
+  const calcTxt = v=>v.toFixed(3).replace('.',','), calcPrec = {}; let calcMC = null;
+  const calcPoe = (id, v)=>{ $(id).value = v; };
+  const calcLimpa = el=>{ const r = el.querySelector('.cel-res'); if(r) r.remove(); };
+  // posição do GPS no sistema do projeto; sem projeto, no fuso do lugar
+  function calcUTM(p){
+    if(centralMeridianDeg !== null){ const u = latLonToUTM(p.lat, p.lon, centralMeridianDeg, COORD_SOUTHERN_HEMISPHERE); return { x:u.easting, y:u.northing }; }
+    if(calcMC === null) calcMC = Math.floor((p.lon+180)/6)*6-177;
+    const u = latLonToUTM(p.lat, p.lon, calcMC, p.lat < 0, 0.9996, 500000, 10000000); return { x:u.easting, y:u.northing };
+  }
+  const calcFuso = ()=>centralMeridianDeg === null || projIsRTMManaus ? null : Math.round((centralMeridianDeg+183)/6) + (projHemisferioNorte ? 'N' : 'S');
+  function calcGeo(lat, lon, para){
+    $('calc-transf-de').value = 'geo'; $('calc-transf-para').value = para; toggleCalcTransfFields();
+    calcPoe('calc-transf-lat', formatLatDMS4(lat)); calcPoe('calc-transf-lon', formatLonDMS4(lon)); $('calc-datum-in').value = 'SIRGAS2000';
+  }
+  // linha "Minha posição" + "Ponto do projeto" antes dos campos que ela preenche
+  function calcPuxa(antes, grupo, ids, doGps, doPonto){
+    const d = novo('div','','cel-puxa', `<button type="button" class="btn btn-ghost">${svg(I.importar)}Minha posição</button><select aria-label="Usar um ponto do projeto"></select>`);
+    antes.before(d);
+    d.querySelector('button').onclick = ()=>gpsColetar(p=>{ calcLimpa(d.closest('.cel-sec')); doGps(p); calcPrec[grupo] = p.prec; }, true);
+    d.querySelector('select').onchange = ev=>{ const v = vertices[ev.target.value]; ev.target.value = ''; if(v){ calcLimpa(d.closest('.cel-sec')); delete calcPrec[grupo]; doPonto(v); } };
+    ids.forEach(id=>$(id).addEventListener('input', ()=>{ delete calcPrec[grupo]; }));
+    return d;
+  }
+  const calcNE = (antes, grupo, n, e)=>{ const poe = p=>{ calcPoe(n, calcTxt(p.y)); calcPoe(e, calcTxt(p.x)); }; return calcPuxa(antes, grupo, [n,e], p=>poe(calcUTM(p)), poe); };
+  const linhaDe = id=>$(id).closest('.grid2');
+  calcPuxa(linhaDe('calc-transf-de'), 'conv', ['calc-transf-lat','calc-transf-lon','calc-transf-n','calc-transf-e','calc-transf-de'], p=>calcGeo(p.lat, p.lon, 'utm'), v=>{
+    const f = calcFuso();
+    if(!f && centralMeridianDeg !== null){ const g = utmToLatLon(v.x, v.y, centralMeridianDeg, COORD_SOUTHERN_HEMISPHERE); calcGeo(g.lat, g.lon, 'utm'); return; } // projeto em RTM
+    $('calc-transf-de').value = 'utm'; $('calc-transf-para').value = 'geo'; toggleCalcTransfFields();
+    calcPoe('calc-transf-n', calcTxt(v.y)); calcPoe('calc-transf-e', calcTxt(v.x)); $('calc-datum-in').value = 'SIRGAS2000';
+    if(f) $('calc-transf-fuso').value = f; else autoFaixa('O projeto está sem fuso. Escolha o fuso certo antes de converter.', []);
+  });
+  calcNE(linhaDe('calc-dist-n1'), 'd1', 'calc-dist-n1', 'calc-dist-e1');
+  calcNE(linhaDe('calc-dist-n2'), 'd2', 'calc-dist-n2', 'calc-dist-e2').style.marginTop = '18px';
+  calcNE(linhaDe('calc-az-n'), 'az', 'calc-az-n', 'calc-az-e');
+  calcPuxa($('calc-mc-lon').previousElementSibling, 'mc', [], p=>{ calcPoe('calc-mc-lon', formatLonDMS4(p.lon)); calcMeridianoCentral(); }, ()=>{}).querySelector('select').remove();
+  const calcArea = novo('button','','btn btn-ghost', 'Usar a área do projeto'); calcArea.type = 'button';
+  linhaDe('calc-area-valor').before(calcArea);
+  calcArea.onclick = ()=>{ calcPoe('calc-area-valor', $('s-area').textContent.replace(/[^\d.,]/g,'')); $('calc-area-de').value = 'm2'; calcConverterArea(); };
+  [['calc-dist-n1','Norte do ponto 1'],['calc-dist-e1','Este do ponto 1'],['calc-dist-n2','Norte do ponto 2'],['calc-dist-e2','Este do ponto 2'],['calc-area-de','Unidade'],['calc-comp-de','Unidade']].forEach(([id,t])=>{ $(id).previousElementSibling.textContent = t; });
+  ['calc-transf-de','calc-transf-para'].forEach(id=>{ $(id).querySelector('[value=geo]').textContent = 'Lat / long'; });
+  $('calc-transf-de').addEventListener('change', ()=>{ if($('calc-transf-para').value === $('calc-transf-de').value) $('calc-transf-para').value = $('calc-transf-de').value === 'utm' ? 'geo' : 'utm'; });
+  paineis('calculadora').forEach(p=>p.querySelectorAll('button[onclick^=calc]').forEach(b=>b.classList.replace('btn-ghost','btn-primary')));
+  // mudou um campo: o resultado antigo não vale mais
+  secs.calculadora.forEach(s=>['input','change'].forEach(t=>s.el.addEventListener(t, ()=>calcLimpa(s.el))));
+  function calcPrepara(){
+    document.querySelectorAll('.cel-puxa select').forEach(s=>{
+      s.style.display = vertices.length ? '' : 'none';
+      s.innerHTML = '<option value="">Do projeto</option>' + vertices.map((v,i)=>`<option value="${i}"></option>`).join('');
+      vertices.forEach((v,i)=>{ s.options[i+1].textContent = vLabel(i); });
+    });
+    calcArea.style.display = vertices.length > 2 ? '' : 'none';
+    const f = calcFuso(); if(f && !$('calc-transf-n').value) $('calc-transf-fuso').value = f;
+  }
+  const calcAntes = setCalcDetails;
+  setCalcDetails = function(html, res){
+    if(!app()) return calcAntes(html, res);
+    const s = secs.calculadora.find(x=>x.id === onde.sec); if(!s) return;
+    calcLimpa(s.el); if(document.activeElement) document.activeElement.blur();
+    const r = novo('div','','cel-res', ''); r.setAttribute('role','status');
+    if(!res){ r.classList.add('erro'); r.innerHTML = html; }
+    else{
+      const g = { converter:['conv'], distancia:['d1','d2'], azimute:['az'] }[s.id].map(k=>calcPrec[k]).filter(Boolean);
+      if(g.length) res = res.concat([['Precisão do GPS usado', '± ' + fmt(Math.max(...g)) + ' m']]);
+      res.forEach(([n,v])=>{ const l = novo('div','','', '<small></small><b></b>'); l.firstChild.textContent = n; l.lastChild.textContent = v; r.appendChild(l); });
+      const c = novo('button','','btn btn-ghost','Copiar resultado'); c.type = 'button'; r.appendChild(c);
+      c.onclick = ()=>navigator.clipboard.writeText(res.map(([n,v])=>n+': '+v).join('\n')).then(()=>{ c.textContent = 'Copiado'; setTimeout(()=>{ c.textContent = 'Copiar resultado'; }, 1800); }, ()=>{ c.textContent = 'O celular não deixou copiar'; });
+    }
+    s.el.appendChild(r); r.scrollIntoView({ block:'nearest' });
+  };
+
   // ao terminar uma etapa do imóvel, vai direto pra seguinte
   secs.imovel.forEach((s,i)=>{
     const p = secs.imovel[i+1], b = novo('button','','btn btn-primary cel-so-app', p ? 'Próximo: ' + p.nome : 'Ver planta');
@@ -14960,11 +15095,11 @@ if(celToque) (function(){
   function atualiza(){
     $('cel-inicio').querySelector('.cel-cartao b').textContent = $('f-nome').value.trim() || 'Projeto sem nome';
     $('cel-inicio').querySelector('.cel-cartao span').textContent = pontos(vertices.length) + (vertices.length > 2 ? ' · ' + $('s-area').textContent : '');
-    ['projeto','importar','imovel'].forEach(a=>secs[a].forEach(s=>{ document.querySelector(`.tab-panel[data-tab="${a}"] .cel-linha[data-sec="${s.id}"] small`).textContent = s.estado(); }));
+    ['projeto','importar','imovel','calculadora'].forEach(a=>secs[a].forEach(s=>{ document.querySelector(`.tab-panel[data-tab="${a}"] .cel-linha[data-sec="${s.id}"] small`).textContent = s.estado(); }));
   }
   function ir(aba, sec){
     if(aba === 'aparencia' && !sec) sec = secs.aparencia[0].id;
-    if(aba === 'planta'){ if(onde.aba !== 'planta') volta = onde; }
+    if(aba === 'planta'){ if(onde.aba !== 'planta') volta = onde; if(onde.aba === 'calculadora') celSetRibbonTab('projeto'); } // na Calculadora a folha fica escondida
     else if(!(document.querySelector(`.ribbon-tab[data-tab="${aba}"]`).classList.contains('active'))) celSetRibbonTab(aba);
     const mudou = onde.aba !== aba || onde.sec !== (sec || null);
     onde = { aba, sec: sec || null };
@@ -14978,8 +15113,9 @@ if(celToque) (function(){
     paineis(aba).forEach(p=>p.classList.toggle('cel-aberto', !!s));
     const dentro = !!s && aba !== 'aparencia';
     topo.querySelector('h2').textContent = dentro ? s.nome : (aba === 'projeto' ? 'GeoDatum' : ABAS[aba]);
-    $('cel-volta').style.display = dentro ? '' : 'none';
-    nav.querySelectorAll('button').forEach(b=>b.classList.toggle('ativo', b.dataset.aba === aba));
+    $('cel-volta').style.display = dentro || aba === 'calculadora' ? '' : 'none';
+    nav.querySelectorAll('button').forEach(b=>b.classList.toggle('ativo', b.dataset.aba === (aba === 'calculadora' ? 'projeto' : aba)));
+    if(aba === 'calculadora') calcPrepara();
     document.querySelector('.sidebar').scrollTop = 0;
     const chip = chips.querySelector('.ativo'); if(chip) chips.scrollLeft = chip.offsetLeft - (chips.clientWidth - chip.offsetWidth)/2;
     // aviso com botão de ação (recuperar, coletar outro) não acompanha a troca de tela; aviso de erro fica
