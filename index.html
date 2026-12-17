@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
-<meta name="theme-color" content="#1E434C">
+<meta name="theme-color" content="#123F32">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GeoDatum">
 <meta name="robots" content="noindex">
 <script>if('serviceWorker' in navigator) window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <title>GeoDatum — Gerador de Planta Cadastral</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='10' fill='none' stroke='%232C5F6B' stroke-width='1.4'/%3E%3Ccircle cx='14' cy='14' r='5.5' fill='none' stroke='%232C5F6B' stroke-width='1.4'/%3E%3Cline x1='14' y1='2' x2='14' y2='26' stroke='%232C5F6B' stroke-width='1.4'/%3E%3Cline x1='2' y1='14' x2='26' y2='14' stroke='%232C5F6B' stroke-width='1.4'/%3E%3Ccircle cx='14' cy='14' r='1.6' fill='%232C5F6B'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='10' fill='none' stroke='%231E7A57' stroke-width='1.4'/%3E%3Ccircle cx='14' cy='14' r='5.5' fill='none' stroke='%231E7A57' stroke-width='1.4'/%3E%3Cline x1='14' y1='2' x2='14' y2='26' stroke='%231E7A57' stroke-width='1.4'/%3E%3Cline x1='2' y1='14' x2='26' y2='14' stroke='%231E7A57' stroke-width='1.4'/%3E%3Ccircle cx='14' cy='14' r='1.6' fill='%231E7A57'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <!-- As 4 bibliotecas abaixo tentam carregar primeiro de uma pasta local
@@ -459,6 +459,94 @@
     #cel-nav button{ flex-direction:row; min-height:42px; gap:4px; font-size:11.5px; } #cel-nav button span{ padding:2px 4px; }
     body.cel-app.cel-divide .main{ bottom:0; right:52%; } body.cel-app.cel-divide .sidebar{ top:0; left:48%; border-top:none; }
   }
+  /* ================= APARÊNCIA =================
+     Cores, botões e fundo do programa. A folha (.sheet) fica com as cores
+     próprias: o que é impresso não muda com o tema. */
+  :root{ --paper:#EDF3EF; --panel-border:#D3DED7; --accent:#1E7A57; --accent-dark:#123F32; --accent-soft:#DDEEE5; --ambar:#F2A541;
+    --sombra:0 1px 2px rgba(18,63,50,.10), 0 3px 10px rgba(18,63,50,.08); --sombra2:0 2px 4px rgba(18,63,50,.14), 0 8px 20px rgba(18,63,50,.16);
+    --verde:linear-gradient(180deg,#24906A,#1B7050); --topo:linear-gradient(120deg,#0F3A2E,#1B5C47);
+    --curvas:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' fill='none' stroke='%23A98245'%3E%3Cpath stroke-opacity='.2' d='M560,202Q544,204 539,214Q534,224 536,240Q538,256 543,264Q547,272 560,280Q573,288 579,288Q585,288 597,284Q608,279 616,270Q624,261 626,251Q628,240 625,232Q622,224 612,216Q602,208 589,204Q576,199 560,202M0,203Q15,224 17,232Q18,240 17,249Q16,258 0,286M640,203Q624,191 608,184Q592,176 584,174Q576,171 560,167Q544,162 536,160Q528,158 512,158Q496,158 492,167Q487,176 490,192Q492,208 494,216Q496,224 500,240Q504,256 508,267Q512,278 520,291Q527,304 536,310Q544,315 560,317Q576,319 592,315Q608,310 616,306Q624,301 640,286M408,384Q400,383 392,385Q384,386 374,393Q364,400 359,416Q354,432 356,448Q357,464 363,479Q368,493 376,502Q384,510 392,513Q400,515 409,514Q417,512 427,504Q436,496 442,487Q448,477 452,463Q456,448 455,432Q454,416 450,408Q445,400 431,393Q416,385 408,384M221,0Q192,5 181,11Q169,16 161,24Q153,32 149,40Q144,48 141,64Q137,80 138,96Q139,112 142,120Q145,128 153,138Q160,147 170,154Q179,160 193,168Q207,176 216,182Q224,187 232,195Q240,203 246,214Q252,224 255,232Q257,240 261,256Q265,272 269,283Q272,293 278,307Q283,320 287,328Q290,336 295,352Q299,368 302,378Q304,388 307,402Q309,416 312,432Q315,448 318,462Q320,476 322,486Q324,496 328,512Q331,528 334,536Q336,544 344,560Q351,576 358,584Q364,592 374,599Q384,606 392,607Q400,608 408,606Q416,603 424,596Q432,589 440,580Q448,570 456,558Q464,546 469,537Q474,528 478,520Q482,512 489,496Q496,480 499,472Q501,464 507,448Q512,432 516,424Q519,416 524,408Q528,400 537,392Q545,384 561,376Q576,368 584,365Q592,362 603,357Q613,352 640,337M242,0Q272,5 288,11Q303,16 312,20Q320,24 336,27Q352,29 368,24Q384,18 392,15Q400,11 416,14Q432,16 440,20Q448,23 456,29Q464,34 473,41Q481,48 489,56Q497,64 505,72Q513,80 522,88Q530,96 540,104Q549,112 562,120Q574,128 583,133Q592,137 601,141Q609,144 640,156M0,156Q16,162 30,169Q44,176 53,184Q62,192 66,200Q70,208 70,224Q70,240 67,250Q64,260 57,274Q49,288 43,296Q37,304 29,312Q21,320 11,328Q1,336 0,337M221,640Q240,640 242,640M368,218Q352,220 345,230Q337,240 337,248Q336,256 339,264Q341,272 348,280Q354,288 369,295Q384,302 392,304Q400,305 408,304Q416,302 425,295Q433,288 433,272Q432,256 427,248Q422,240 413,232Q404,224 394,220Q384,216 368,218M151,0Q135,16 131,24Q126,32 121,48Q115,64 113,72Q111,80 107,96Q103,112 100,122Q96,132 88,139Q80,146 64,147Q48,148 38,146Q27,144 0,137M482,0Q496,21 504,32Q512,43 520,54Q528,64 535,72Q542,80 551,88Q559,96 568,103Q576,109 584,114Q592,118 603,123Q613,128 640,137M0,359Q16,348 24,342Q32,335 40,328Q48,320 56,311Q64,302 72,292Q80,281 88,269Q96,256 101,248Q106,240 111,232Q115,224 130,216Q144,208 160,216Q176,223 184,232Q191,240 196,248Q201,256 205,264Q209,272 217,285Q224,298 231,309Q238,320 244,328Q250,336 256,344Q261,352 267,361Q272,370 279,385Q285,400 288,408Q291,416 295,432Q299,448 302,462Q304,476 306,486Q307,496 309,512Q311,528 311,544Q311,560 308,573Q304,585 296,594Q288,602 280,605Q272,608 256,611Q240,614 224,617Q208,619 197,622Q185,624 173,629Q160,634 151,640M640,359Q624,368 610,376Q595,384 586,390Q576,395 568,401Q560,407 552,416Q544,425 538,437Q531,448 528,456Q524,464 518,480Q512,495 509,504Q506,512 501,524Q496,535 491,548Q485,560 483,568Q480,576 477,592Q474,608 477,621Q480,633 482,640M120,0Q110,16 104,32Q97,48 95,56Q92,64 86,79Q80,93 72,103Q64,112 56,116Q48,120 32,121Q16,121 0,119M515,0Q528,26 535,37Q541,48 547,56Q553,64 561,72Q568,80 578,88Q588,96 598,102Q608,107 616,111Q624,114 640,119M0,382Q20,368 31,360Q41,352 51,344Q60,336 69,328Q77,320 86,312Q94,304 103,297Q112,289 120,285Q128,280 144,281Q160,282 168,288Q176,294 184,302Q192,309 200,318Q208,327 216,336Q224,344 232,354Q240,363 248,374Q256,384 261,392Q265,400 269,408Q273,416 278,432Q283,448 286,460Q288,471 290,484Q291,496 291,512Q291,528 290,537Q288,546 280,560Q272,574 264,580Q256,585 247,589Q238,592 223,596Q208,599 192,603Q176,607 168,610Q160,612 149,618Q137,624 120,640M640,382Q624,393 616,398Q608,403 599,410Q589,416 581,424Q572,432 566,440Q559,448 552,463Q544,477 540,487Q536,496 532,506Q528,516 523,530Q518,544 515,554Q512,563 510,578Q507,592 509,608Q510,624 515,640M66,0Q61,16 55,32Q49,48 42,56Q35,64 26,69Q16,74 0,74M570,0Q576,19 584,33Q592,46 600,54Q608,61 616,66Q624,70 640,74M0,461Q16,441 24,432Q32,423 40,415Q48,407 56,400Q64,392 72,385Q80,378 88,373Q96,367 112,361Q128,355 144,357Q160,359 170,364Q180,368 192,376Q203,384 212,392Q221,400 228,408Q234,416 239,424Q244,432 250,448Q255,464 257,472Q258,480 257,496Q256,512 253,520Q250,528 244,536Q238,544 225,552Q211,560 202,563Q192,566 176,569Q160,571 147,574Q133,576 123,579Q112,582 102,587Q92,592 85,600Q78,608 66,640M640,461Q625,480 620,488Q615,496 610,504Q605,512 599,523Q592,533 586,547Q579,560 576,568Q573,576 570,592Q567,608 570,640M27,0Q16,29 0,36M608,0Q613,16 621,24Q628,32 640,36M0,591Q16,597 22,611Q27,624 27,640M640,591Q624,598 616,611Q608,624 608,640M128,390Q112,393 104,398Q96,403 88,411Q80,419 72,431Q64,443 60,454Q56,464 55,480Q54,496 59,510Q64,523 72,531Q80,538 88,541Q96,544 112,547Q128,550 144,550Q160,550 176,548Q192,545 200,542Q208,539 216,533Q224,527 232,512Q239,496 238,480Q237,464 231,450Q224,435 216,426Q208,416 200,410Q192,403 184,399Q176,394 160,390Q144,386 128,390M144,423Q128,426 120,434Q112,441 108,453Q103,464 106,480Q109,496 117,504Q124,512 134,517Q144,521 160,522Q176,523 189,518Q201,512 207,504Q212,496 212,480Q212,464 208,456Q204,448 196,440Q188,432 174,426Q160,420 144,423'/%3E%3Cpath stroke-opacity='.32' stroke-width='1.3' d='M0,176Q24,192 31,200Q37,208 41,224Q44,240 40,256Q35,272 30,280Q25,288 18,296Q11,304 0,314M640,176Q624,169 614,165Q603,160 590,155Q576,149 568,146Q560,142 547,135Q534,128 523,121Q512,113 504,107Q496,101 488,95Q480,89 471,85Q462,80 447,78Q432,76 424,79Q416,82 408,89Q400,96 396,112Q391,128 396,139Q400,149 408,158Q416,167 424,176Q432,184 440,194Q448,203 455,214Q461,224 465,232Q468,240 473,256Q478,272 480,280Q481,288 483,304Q485,320 483,332Q480,344 464,347Q448,349 432,349Q416,348 400,348Q384,348 371,350Q358,352 348,360Q338,368 335,376Q332,384 331,400Q330,416 332,432Q333,448 335,458Q336,468 340,482Q343,496 348,507Q352,518 360,529Q368,540 376,546Q384,551 400,551Q416,550 424,546Q432,541 440,533Q448,525 456,513Q464,500 469,490Q473,480 477,469Q480,458 483,445Q486,432 488,416Q490,400 492,384Q493,368 503,361Q512,354 520,353Q528,352 544,350Q560,348 576,344Q592,339 600,336Q608,333 620,327Q632,320 640,314M208,37Q192,40 184,49Q176,58 175,69Q173,80 176,88Q178,96 186,104Q194,112 209,116Q224,120 237,116Q250,112 257,104Q264,96 264,80Q263,64 258,56Q253,48 239,41Q224,33 208,37M93,0Q81,32 78,40Q75,48 70,60Q64,71 56,81Q48,90 40,94Q32,98 0,98M542,0Q548,16 554,28Q560,39 568,50Q576,61 584,69Q592,76 600,82Q608,87 619,92Q630,96 640,98M0,411Q16,399 26,392Q35,384 45,376Q54,368 64,360Q74,352 85,344Q96,336 104,332Q112,327 128,325Q144,322 160,329Q176,335 184,341Q192,347 200,354Q208,360 216,368Q224,375 232,385Q240,394 247,405Q254,416 258,424Q262,432 267,448Q272,464 273,472Q274,480 274,496Q274,512 273,520Q272,528 264,542Q256,556 248,562Q240,568 232,572Q223,576 208,580Q192,584 176,588Q160,591 152,594Q144,596 132,602Q120,608 112,616Q103,624 93,640M640,411Q624,424 616,431Q608,437 600,446Q592,454 584,465Q576,476 571,486Q566,496 563,504Q559,512 553,528Q546,544 544,552Q542,560 539,576Q536,592 537,608Q538,624 542,640'/%3E%3C/svg%3E"); }
+  .ribbon-wrap, .sidebar, .toolbar, #cel-topo, #cel-nav, #cel-barra, #cel-zoom, #cel-modo, .cel-folha, #cel-arquivos, #auto-faixa, #lev{ --ink:#15241E; --ink-soft:#2F4239; --muted:#586A61; --grid:#E1EAE5; --danger:#B23A2C; }
+  /* a altura do quadro não pode depender do desenho: senão cada redesenho muda a escala */
+  .sheet-inner > .drawing-panel{ flex-basis:0; }
+  .sheet{ --panel-border:#D7D1C2; --accent:#2C5F6B; --accent-dark:#1E434C; --accent-soft:#DCE7E6; }
+  body{ background:var(--paper) var(--curvas) 0 0/640px; }
+  #sheet-wrap{ box-shadow:0 2px 6px rgba(18,63,50,.12), 0 14px 40px rgba(18,63,50,.14); }
+  button{ -webkit-tap-highlight-color:transparent; }
+  button:focus-visible, select:focus-visible, input:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  .btn{ border-radius:10px; transition:transform .14s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease, filter .18s ease; }
+  .btn:not([class*="btn-primary"]):not(.btn-export):not(.btn-ghost){ background:#fff; color:var(--accent-dark); border:1px solid #B9CDC2; }
+  .sidebar textarea{ border-color:var(--panel-border); border-radius:9px; background:#F8FBF9; padding:9px 10px; }
+  .sidebar .range-row input[type=range]{ min-width:0; } .sidebar :has(> .range-row){ min-width:0; }
+  .btn-primary, .btn-export{ background:var(--verde); color:#fff; box-shadow:var(--sombra), inset 0 1px 0 rgba(255,255,255,.18); }
+  .btn-ghost, .btn-doc{ background:#fff; color:var(--accent-dark); border:1px solid #B9CDC2; box-shadow:0 1px 2px rgba(18,63,50,.06); }
+  .btn:disabled{ opacity:.5; box-shadow:none; cursor:default; }
+  .btn:not(:disabled):active, .ribbon-btn:active, .cel-bloco:active, .cel-chips button:active, #lev-botoes button:not(:disabled):active, #lev-mapa button:active, #cel-zoom button:active{ transform:scale(.97); box-shadow:none; }
+  @media (hover:hover){
+    .btn-primary:not(:disabled):hover, .btn-export:not(:disabled):hover{ background:var(--verde); filter:brightness(1.07); box-shadow:var(--sombra2); transform:translateY(-1px); }
+    .btn-ghost:not(:disabled):hover, .btn-doc:not(:disabled):hover{ background:#F3FAF6; border-color:var(--accent); box-shadow:var(--sombra); transform:translateY(-1px); }
+    .btn:not(:disabled):hover:active{ transform:scale(.98); box-shadow:none; }
+  }
+  .ribbon-tabs{ background:var(--topo); gap:2px; }
+  .ribbon-tab{ margin:5px 0; padding:0 14px; border-radius:9px; border-bottom:none; font-family:'Inter',sans-serif; font-size:13.5px; font-weight:500; letter-spacing:0; text-transform:none; color:#CFE3D9; }
+  .ribbon-tab:hover{ background:rgba(255,255,255,.09); }
+  .ribbon-tab.active{ background:#fff; color:var(--accent-dark); font-weight:600; border-bottom:none; }
+  .ribbon-btn{ border-radius:10px; transition:background-color .18s ease, transform .14s ease; }
+  .ribbon-group-label{ text-transform:none; letter-spacing:0; font-size:10px; }
+  .sidebar h1{ font-family:'Inter',sans-serif; font-size:20px; font-weight:600; letter-spacing:0; text-transform:none; }
+  .sidebar .section-title{ font-family:'Inter',sans-serif; font-size:14px; letter-spacing:0; text-transform:none; color:var(--accent-dark); }
+  .sidebar label{ font-size:12px; font-weight:500; text-transform:none; letter-spacing:0; }
+  .sidebar input[type=text], .sidebar input[type=number], .sidebar select{ border-radius:9px; font-family:'Inter',sans-serif; background-color:#F8FBF9; transition:border-color .18s ease, box-shadow .18s ease; }
+  .sidebar input[type=text]:focus, .sidebar input[type=number]:focus, .sidebar select:focus{ border-color:var(--accent); background-color:#fff; box-shadow:0 0 0 3px rgba(30,122,87,.16); outline:none; }
+  .sidebar input[type=range], .sidebar input[type=checkbox]{ accent-color:var(--accent); }
+  .sidebar .vertex-form{ border-color:#C6DDD0; border-radius:12px; }
+  .sidebar .m1-note{ border-radius:8px; } .sidebar .thumb{ border-radius:8px; }
+  .toggle-slider{ background:#BCCBC3; }
+  .toggle-switch input:checked + .toggle-slider{ background:var(--accent); }
+  #sigef-canvas-panel, #calc-panel, #car-panel, #align-panel{ border-radius:14px; }
+  #auto-faixa{ border-color:var(--panel-border); border-radius:14px; box-shadow:var(--sombra2); }
+  #cel-arquivos > div, .cel-folha > div{ border-radius:20px 20px 0 0; box-shadow:0 -8px 30px rgba(10,35,27,.22); }
+  #cel-arquivos .btn, .cel-folha .btn{ border-radius:12px; min-height:48px; }
+  .cel-folha label{ text-transform:none; letter-spacing:0; font-size:14px; font-weight:500; }
+  .cel-folha input[type=text]{ min-height:48px; border-radius:10px; font-family:'Inter',sans-serif; background:#F8FBF9; }
+
+  /* celular */
+  body.cel-app{ background:var(--paper); }
+  body.cel-app #cel-topo{ background:var(--topo); }
+  body.cel-app .sidebar{ background:var(--paper) var(--curvas) 0 0/640px; }
+  body.cel-app .main{ background:var(--paper) var(--curvas) 0 0/640px; }
+  body.cel-app .cel-chips{ background:var(--paper); }
+  body.cel-app .cel-sec, .cel-lista, .cel-bloco{ border-color:transparent; border-radius:16px; box-shadow:var(--sombra); }
+  .cel-linha, body.cel-app .label-row{ border-bottom-color:#E6EEE9; }
+  .cel-linha{ transition:background-color .18s ease; }
+  .cel-linha > svg:last-child{ color:#8FA398; }
+  .cel-linha > svg:first-child, .cel-bloco svg{ box-sizing:border-box; width:40px; height:40px; padding:8.5px; border-radius:12px; background:var(--accent-soft); color:var(--accent); }
+  .cel-cartao{ background:var(--topo); border-radius:18px; box-shadow:var(--sombra2); position:relative; overflow:hidden; }
+  .cel-cartao::before{ content:""; position:absolute; inset:0; background:var(--curvas) -60px -120px/640px; opacity:.75; pointer-events:none; }
+  .cel-cartao > *{ position:relative; }
+  #cel-renomear svg, .cel-cartao span{ color:#D3E8DD; stroke:#D3E8DD; }
+  .cel-bloco{ min-height:98px; transition:transform .14s ease, box-shadow .18s ease, background-color .18s ease; }
+  .cel-bloco.cel-largo{ min-height:72px; background:var(--verde); border-color:transparent; box-shadow:var(--sombra2), inset 0 1px 0 rgba(255,255,255,.18); }
+  .cel-bloco.cel-largo:active{ background:var(--accent-dark); }
+  .cel-bloco.cel-largo svg{ background:rgba(255,255,255,.17); color:#fff; }
+  #cel-nav button{ transition:color .18s ease; } #cel-nav button span{ transition:background-color .2s ease; }
+  body.cel-app #cel-nav{ border-top:none; box-shadow:0 -2px 14px rgba(18,63,50,.10); }
+  .cel-chips button{ transition:transform .14s ease, background-color .18s ease; }
+  .cel-chips button.ativo{ background:var(--accent); border-color:var(--accent); }
+  body.cel-planta #cel-zoom.usa button{ border-color:transparent; border-radius:14px; box-shadow:var(--sombra2); }
+  #lev{ background:var(--paper); }
+  #lev-painel{ border-top:none; box-shadow:0 -4px 18px rgba(18,63,50,.16); position:relative; }
+  #lev-botoes button{ border-width:1px; border-color:#C2D3C9; border-radius:14px; transition:transform .14s ease, background-color .18s ease; }
+  #lev-botoes button.forte{ background:var(--verde); border-color:transparent; box-shadow:var(--sombra), inset 0 1px 0 rgba(255,255,255,.18); }
+  #lev-botoes button.parar{ background:linear-gradient(180deg,#C24A3B,#A33426); }
+  #lev-mapa button{ border-color:transparent; border-radius:16px; transition:transform .14s ease; }
+  @keyframes geo-surge{ from{ opacity:0; transform:translateY(6px); } }
+  @keyframes geo-sobe{ from{ transform:translateY(28px); opacity:0; } }
+  body.cel-app #cel-inicio, body.cel-app .tab-panel.active > .cel-lista, body.cel-app .cel-sec.aberta{ animation:geo-surge .22s ease-out; }
+  .cel-folha > div, #cel-arquivos > div{ animation:geo-sobe .22s ease-out; }
+  @media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
+  @media print{ body{ background:#fff; } #sheet-wrap{ box-shadow:none; } }
   @media print{ #cel-topo, #cel-nav, #auto-faixa, #cel-barra, #cel-zoom, #cel-modo{ display:none !important; } .sidebar, .toolbar{ display:none; } .main{ padding:0; } #sheet-wrap{ width:100%; } }
 </style>
 </head>
@@ -472,7 +560,7 @@
   <button class="ribbon-tab" data-tab="aparencia" onclick="setRibbonTab('aparencia')">Aparência</button>
   <button class="ribbon-tab" data-tab="exportar" onclick="setRibbonTab('exportar')">Exportar</button>
   <button class="ribbon-tab" data-tab="elevacao" onclick="setRibbonTab('elevacao')">Elevação</button>
-  <button class="ribbon-tab" data-tab="sigef" onclick="setRibbonTab('sigef')">Sigef</button>
+  <button class="ribbon-tab" data-tab="sigef" onclick="setRibbonTab('sigef')">SIGEF</button>
   <button class="ribbon-tab" data-tab="desmembramento" onclick="setRibbonTab('desmembramento')">Desmembramento</button>
   <button class="ribbon-tab" data-tab="calculadora" onclick="setRibbonTab('calculadora')">Calculadora</button>
   <button class="ribbon-tab" data-tab="car" onclick="setRibbonTab('car')">Consulta CAR</button>
@@ -639,15 +727,15 @@
     <div class="tab-panel" data-tab="projeto">
     <div class="section-title">Projeto</div>
     <div class="grid2">
-      <button class="btn btn-ghost btn-small" style="width:100%" onclick="saveProject()">💾 Salvar projeto</button>
+      <button class="btn btn-ghost btn-small" style="width:100%" onclick="saveProject()">Salvar projeto</button>
       <div>
         <input type="file" id="f-project" accept=".json" onchange="loadProject(event)" style="display:none">
-        <button class="btn btn-ghost btn-small" style="width:100%" onclick="document.getElementById('f-project').click()">📂 Abrir projeto</button>
+        <button class="btn btn-ghost btn-small" style="width:100%" onclick="document.getElementById('f-project').click()">Abrir projeto</button>
       </div>
     </div>
     <div class="grid2" style="margin-top:8px">
-      <button class="btn btn-ghost btn-small" style="width:100%" onclick="undoAction()">↶ Desfazer</button>
-      <button class="btn btn-ghost btn-small" style="width:100%" onclick="redoAction()">↷ Refazer</button>
+      <button class="btn btn-ghost btn-small" style="width:100%" onclick="undoAction()">Desfazer</button>
+      <button class="btn btn-ghost btn-small" style="width:100%" onclick="redoAction()">Refazer</button>
     </div>
     <div class="file-hint">Ctrl+Z desfaz, Ctrl+Y refaz. "Salvar projeto" baixa um .json pra continuar depois.</div>
 
@@ -688,7 +776,7 @@
     </div>
     <input type="file" id="f-logo-upload" accept="image/*" onchange="handleLogoUpload(event)" style="display:none">
     <div class="grid2">
-      <button class="btn btn-ghost btn-small" style="width:100%" onclick="document.getElementById('f-logo-upload').click()">🖼️ Enviar logo</button>
+      <button class="btn btn-ghost btn-small" style="width:100%" onclick="document.getElementById('f-logo-upload').click()">Enviar logo</button>
       <button class="btn btn-ghost btn-small" style="width:100%; border-color:var(--danger); color:var(--danger)" onclick="removeCompanyLogo()">Remover logo</button>
     </div>
     <div class="file-hint">Aparece na prancha impressa. Fica salva neste navegador.</div>
@@ -1188,8 +1276,8 @@
       <button class="btn btn-primary btn-small" id="btn-loteA-close-list" style="flex:1" onclick="closeLoteAPolygon()">Fechar polígono</button>
     </div>
     <div style="display:flex; gap:8px; margin-top:8px;">
-      <button class="btn btn-ghost btn-small" id="btn-desm-undo" style="flex:1" onclick="desmUndo()" disabled title="Desfaz a última ação do Desmembramento (ponto, fechar, calcular, ativar lote, apagar)">↶ Desfazer</button>
-      <button class="btn btn-ghost btn-small" id="btn-desm-redo" style="flex:1" onclick="desmRedoAction()" disabled title="Refaz o que foi desfeito">↷ Refazer</button>
+      <button class="btn btn-ghost btn-small" id="btn-desm-undo" style="flex:1" onclick="desmUndo()" disabled title="Desfaz a última ação do Desmembramento (ponto, fechar, calcular, ativar lote, apagar)">Desfazer</button>
+      <button class="btn btn-ghost btn-small" id="btn-desm-redo" style="flex:1" onclick="desmRedoAction()" disabled title="Refaz o que foi desfeito">Refazer</button>
     </div>
 
     <button class="btn btn-primary" style="margin-top:12px" onclick="computeDesmembramento()">Calcular desmembramento</button>
@@ -1323,12 +1411,12 @@
     <div class="tab-panel" data-tab="car">
     <div class="section-title" style="margin-top:0;">Número do CAR</div>
     <input type="text" id="car-codigo" placeholder="AM-1302603-XXXX.XXXX.XXXX.XXXX..." onkeydown="if(event.key==='Enter') carConsultar()">
-    <button class="btn" style="margin-top:8px;width:100%" onclick="carConsultar()">Consultar</button>
+    <button class="btn btn-primary" style="margin-top:8px;width:100%" onclick="carConsultar()">Consultar</button>
     <div id="car-status" class="file-hint" style="margin-top:6px;"></div>
 
     <div class="section-title">Parcela do SIGEF</div>
     <input type="text" id="sigef-codigo" placeholder="Código da parcela ou do imóvel (SNCR)" onkeydown="if(event.key==='Enter') carConsultarSigef()">
-    <button class="btn" style="margin-top:8px;width:100%" onclick="carConsultarSigef()">Consultar parcela</button>
+    <button class="btn btn-primary" style="margin-top:8px;width:100%" onclick="carConsultarSigef()">Consultar parcela</button>
     <div class="file-hint" style="margin-top:6px;">Usa o SIGEF da Pasta de mapas e mostra os CAR e as parcelas que se sobrepõem a ela.</div>
 
     <div class="section-title">Usar no GeoDatum</div>
@@ -3514,20 +3602,23 @@ function pointInPolygon(p, polygon){
 }
 function niceScaleNumber(rough){ const pow=Math.pow(10,Math.floor(Math.log10(rough))); const norm=rough/pow; let n; if(norm<1.5)n=1; else if(norm<3.5)n=2; else if(norm<7.5)n=5; else n=10; return n*pow; }
 
-function computeRealScaleRatio(vbWMeters){
-  const mmWByLayout = { a4v:210, a4v2:210, 'a4-incra':210, 'a4-sigef':210, a3:420, a2:594, a1:841, a0:1189, 'a3-loc':420, 'a2-loc':594, 'a1-loc':841, 'a0-loc':1189 };
-  const mmW = mmWByLayout[currentLayout] || 210;
-  const sheet = document.querySelector('.sheet.active');
-  const svgWrap = document.querySelector('.dp-svg-wrap');
-  if(!sheet || !svgWrap || !vbWMeters) return null;
-  const sheetRect = sheet.getBoundingClientRect();
-  const wrapRect = svgWrap.getBoundingClientRect();
-  if(sheetRect.width === 0 || wrapRect.width === 0) return null;
-  const mmPerPx = mmW / sheetRect.width;
-  const drawingWidthMM = wrapRect.width * mmPerPx;
-  if(drawingWidthMM <= 0) return null;
-  const rawRatio = (vbWMeters * 1000) / drawingWidthMM;
-  return niceScaleNumber(rawRatio);
+// tamanho do quadro do desenho, em mm, como sai no PDF. A conta é a mesma de
+// pdfPonha: a folha é encaixada na página com 5 mm de margem de cada lado.
+function quadroNoPapel(){
+  const pag = { a3:[420,297], a2:[594,420], a1:[841,594], a0:[1189,841] }[String(currentLayout).replace('-loc','')] || [210,297];
+  const sheet = document.querySelector('.sheet.active'), wrap = document.querySelector('.dp-svg-wrap');
+  if(!sheet || !wrap) return null;
+  const s = sheet.getBoundingClientRect(), q = wrap.getBoundingClientRect();
+  if(!s.width || !q.width || !q.height) return null;
+  const mm = Math.min((pag[0]-10)/sheet.offsetWidth, (pag[1]-10)/sheet.offsetHeight); // mm por ponto da folha
+  const px = sheet.offsetWidth/s.width; // desfaz o zoom da tela do celular
+  return { w:q.width*px*mm, h:q.height*px*mm, mm };
+}
+// escala automática: a menor da lista em que o desenho cabe com folga em volta
+function escalaAutomatica(spanX, spanY, papel){
+  const folga = Math.max(spanX, spanY)*0.7, n = Math.max((spanX+folga)/papel.w, (spanY+folga)/papel.h)*1000;
+  const lista = [5,10,20,25,50,75,100,125,150,200,250,300,400,500,600,750,1000,1250,1500,2000,2500,3000,4000,5000,6000,7500,10000,12500,15000,20000,25000,30000,40000,50000,75000,100000,150000,200000,250000,500000,1000000];
+  return lista.find(d=>d >= n) || Math.ceil(n/1e6)*1e6;
 }
 function gridSpacingFor(scaleMode, spanMax){
   const presets = {
@@ -6851,25 +6942,13 @@ function renderPlot(){
   // chosen scale always prevails, even if some lines/elements end up
   // outside the visible area at that scale.
   let fixedVbW = null, fixedVbH = null, scaleMayHide = false;
-  if(scaleMode !== 'auto'){
-    const targetN = parseFloat(scaleMode);
-    const svgWrapEl = document.querySelector('.dp-svg-wrap');
-    const sheetEl = document.querySelector('.sheet.active');
-    const mmWByLayout = { a4v:210, a4v2:210, 'a4-incra':210, 'a4-sigef':210, a3:420, a2:594, a1:841, a0:1189, 'a3-loc':420, 'a2-loc':594, 'a1-loc':841, 'a0-loc':1189 };
-    if(targetN && svgWrapEl && sheetEl){
-      const sheetRect = sheetEl.getBoundingClientRect();
-      const wrapRect = svgWrapEl.getBoundingClientRect();
-      const mmW = mmWByLayout[currentLayout] || 210;
-      if(sheetRect.width > 0 && wrapRect.width > 0 && wrapRect.height > 0){
-        const mmPerPx = mmW / sheetRect.width;
-        const drawingWidthMM = wrapRect.width * mmPerPx;
-        const drawingHeightMM = wrapRect.height * mmPerPx;
-        const tW = (drawingWidthMM * targetN) / 1000;
-        const tH = (drawingHeightMM * targetN) / 1000;
-        fixedVbW = tW; fixedVbH = tH;
-        if(tW < spanX*1.05 || tH < spanY*1.05) scaleMayHide = true;
-      }
-    }
+  // Na automática a escala também é exata: o programa escolhe um número
+  // redondo e desenha nele, em vez de arredondar só o número do carimbo.
+  const papel = quadroNoPapel();
+  const escalaN = papel ? (scaleMode === 'auto' ? escalaAutomatica(spanX, spanY, papel) : parseFloat(scaleMode)) : null;
+  if(escalaN){
+    fixedVbW = papel.w*escalaN/1000; fixedVbH = papel.h*escalaN/1000;
+    if(fixedVbW < spanX*1.05 || fixedVbH < spanY*1.05) scaleMayHide = true;
   }
 
   const baseMargin = Math.max(spanX,spanY) * 0.42;
@@ -8092,27 +8171,24 @@ function renderPlot(){
     }
   });
 
-  const roughBar = spanX * 0.2;
-  const barLen = niceScaleNumber(roughBar);
-  const u = barLen / 8;
-  const W = 140, X0 = 8;
-  const x1 = X0 + W*0.125, x2 = X0 + W*0.25, x3 = X0 + W*0.5, x4 = X0 + W;
-  const barH = 7, barY = 24;
-  const realScaleN = computeRealScaleRatio(vbW);
-  const scaleLabel = scaleMode === 'auto' ? (realScaleN ? ('Escala 1:' + fmtInt(realScaleN)) : '') : ('Escala 1:' + scaleMode);
-  document.getElementById('scale-badge').innerHTML = `<svg width="158" height="46" viewBox="0 0 158 46">
-    <text x="${X0}" y="14" font-size="9.5" font-weight="700" font-family="Barlow Condensed, sans-serif" text-anchor="start">${scaleLabel}</text>
-    <rect x="${X0}" y="${barY}" width="${x1-X0}" height="${barH}" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="0.5"/>
-    <rect x="${x1}" y="${barY}" width="${x2-x1}" height="${barH}" fill="#fff" stroke="#1A1A1A" stroke-width="0.5"/>
-    <rect x="${x2}" y="${barY}" width="${x3-x2}" height="${barH}" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="0.5"/>
-    <rect x="${x3}" y="${barY}" width="${x4-x3}" height="${barH}" fill="#fff" stroke="#1A1A1A" stroke-width="0.5"/>
-    <text x="${X0}" y="${barY+barH+9}" font-size="7.5" font-family="IBM Plex Mono" text-anchor="middle">0</text>
-    <text x="${x1}" y="${barY+barH+9}" font-size="7.5" font-family="IBM Plex Mono" text-anchor="middle">${fmtInt(u)}</text>
-    <text x="${x2}" y="${barY+barH+9}" font-size="7.5" font-family="IBM Plex Mono" text-anchor="middle">${fmtInt(u*2)}</text>
-    <text x="${x3}" y="${barY+barH+9}" font-size="7.5" font-family="IBM Plex Mono" text-anchor="middle">${fmtInt(u*4)}</text>
-    <text x="${x4}" y="${barY+barH+9}" font-size="7.5" font-family="IBM Plex Mono" text-anchor="middle">${fmtInt(barLen)} m</text></svg>`;
+  // barra de escala: o comprimento em metros é redondo e o desenho da barra
+  // sai do tamanho certo, com as divisões em números que batem com a medida
+  const escalaTxt = escalaN ? '1:' + escalaN.toLocaleString('pt-BR') : '';
+  let barra = '';
+  if(papel){
+    const metroPx = papel.w/papel.mm/vbW, X0 = 8, barH = 7, barY = 24, cabeM = 135/metroPx;
+    const p10 = Math.pow(10, Math.floor(Math.log10(cabeM))), m1 = [5,2,1].find(m=>m*p10 <= cabeM*1.000001) || 1, total = m1*p10;
+    const div = m1 === 2 ? 4 : 5, W = total*metroPx, passo = W/div, num = v=>v.toLocaleString('pt-BR', { maximumFractionDigits:2 });
+    const cabem = num(total).length*4.6 + 3 < passo; // números colados: fica só o começo e o fim
+    for(let i=0;i<div;i++) barra += `<rect x="${X0+i*passo}" y="${barY}" width="${passo}" height="${barH}" fill="${i%2 ? '#fff' : '#1A1A1A'}" stroke="#1A1A1A" stroke-width="0.5"/>`;
+    for(let i=0;i<=div;i++) if(cabem || i === 0 || i === div) barra += `<text x="${X0+i*passo}" y="${barY+barH+9}" font-size="7.5" font-family="IBM Plex Mono" text-anchor="middle">${num(total*i/div)}</text>`;
+    barra += `<text x="${X0+W+num(total).length*2.3+4}" y="${barY+barH+9}" font-size="7.5" font-family="IBM Plex Mono" text-anchor="start">m</text>`;
+    const larg = Math.ceil(Math.max(W+X0+num(total).length*2.3+12, 82));
+    barra = `<svg width="${larg}" height="46" viewBox="0 0 ${larg} 46" data-metros="${total}" data-px="${W}"><text x="${X0}" y="14" font-size="9.5" font-weight="700" font-family="Barlow Condensed, sans-serif" text-anchor="start">Escala ${escalaTxt}</text>${barra}</svg>`;
+  }
+  document.getElementById('scale-badge').innerHTML = barra;
 
-  setAllByClass('bind-escala-text', scaleMode==='auto' ? (realScaleN ? ('1:'+fmtInt(realScaleN)) : 'Automática') : ('1:'+scaleMode));
+  setAllByClass('bind-escala-text', escalaTxt || 'Automática');
 
   const warningEl = document.getElementById('escala-warning');
   if(warningEl){
@@ -8731,6 +8807,10 @@ async function exportPDF(returnFile){
     // um tempo, com a aba sem foco), o navegador às vezes ainda não tinha
     // terminado de aplicar a última pintura da tela nesse ponto
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    { // se o quadro mudou de tamanho depois do último desenho (nome comprido, logo...), redesenha na escala certa
+      const q = document.querySelector('.dp-svg-wrap'), v = document.getElementById('plot-svg').viewBox.baseVal;
+      if(q && v.height && Math.abs(q.offsetWidth/q.offsetHeight/(v.width/v.height) - 1) > 0.0025) renderPlot();
+    }
     const mmW = mmWByLayout[currentLayout] || 210;
     const targetDPI = 300;
     const targetPx = (mmW/25.4) * targetDPI;
@@ -10732,14 +10812,10 @@ async function exportPerfilCroqui(){
     // baixa) — por isso são duas escalas separadas, não uma só. Calculada
     // a partir do que realmente coube no desenho (chartW/chartH), arredondada
     // pro valor "redondo" mais próximo de uma lista de escalas usuais
-    function niceScaleDenom(raw){
-      const steps = [25,50,75,100,125,150,200,250,300,400,500,600,750,1000,1250,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,25000,50000,100000];
-      for(const s of steps){ if(raw <= s*1.12) return s; }
-      return Math.round(raw/1000)*1000;
-    }
+    // (o arredondamento foi retirado: o número tem que bater com a régua)
     const totalL = Math.max(...stations) - Math.min(...stations);
-    const horizScaleDenom = niceScaleDenom(totalL*1000/chartW);
-    const vertScaleDenom = niceScaleDenom((maxZ-minZ)*1000/chartH);
+    const horizScaleDenom = Math.round(estacaInterval*1000/colW);
+    const vertScaleDenom = Math.round((maxZ-minZ)*1000/chartH*10)/10;
 
     // ---------- cabeçalho ----------
     const nome = document.getElementById('f-nome').value || '—';
@@ -14480,6 +14556,7 @@ if(celToque){
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 }
 celAplicarEscala(); celAtualizar();
+document.addEventListener('touchstart', ()=>{}, { passive:true }); // sem isto o iPhone não mostra o efeito do botão apertado
 
 // ================= APLICATIVO DE CELULAR =================
 // Mesmos campos e mesmas contas; aqui só muda a arrumação na tela. As abas
