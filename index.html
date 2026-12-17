@@ -425,6 +425,35 @@
   body.cel-app #auto-faixa{ bottom:calc(72px + env(safe-area-inset-bottom)); border-radius:14px; font-size:14px; }
   body.cel-app #auto-faixa .btn{ min-height:44px; border-radius:10px; font-size:14px; padding:0 16px; }
   body.cel-app:not(.cel-na-inicial) .cel-credito{ display:none; }
+  .cel-bloco.cel-largo{ grid-column:1 / -1; flex-direction:row; align-items:center; justify-content:flex-start; min-height:68px; background:var(--accent); border-color:var(--accent); color:#fff; }
+  .cel-bloco.cel-largo b{ color:#fff; font-size:17px; }
+  .cel-bloco.cel-largo:active{ background:var(--accent-dark); }
+  #lev{ position:fixed; inset:0; z-index:190; display:flex; flex-direction:column; background:#F3F1EA; font-family:'Inter',sans-serif; color:var(--ink); }
+  #lev-mapa{ position:relative; flex:1; min-height:0; min-width:0; overflow:hidden; background:#DAD7CC; }
+  #lev-mapa canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:none; }
+  #lev-mapa button{ position:absolute; right:10px; width:48px; height:48px; border:1px solid var(--panel-border); border-radius:24px; background:#fff; color:var(--accent-dark); display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.25); }
+  #lev-mapa svg, #lev-painel svg, #lev-volta svg{ width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+  #lev-volta{ left:10px; top:calc(10px + env(safe-area-inset-top)); }
+  #lev-mapa #lev-volta{ right:auto; }
+  #lev-eu{ bottom:12px; } #lev-tudo{ bottom:68px; }
+  #lev-mapa #lev-eu.ativo{ background:var(--accent-dark); color:#fff; }
+  #lev-gps{ position:absolute; right:10px; top:calc(10px + env(safe-area-inset-top)); max-width:calc(100% - 80px); box-sizing:border-box; padding:8px 13px; border-radius:20px; background:#fff; font-size:14px; font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,0.25); }
+  #lev-credito{ position:absolute; left:4px; bottom:3px; max-width:calc(100% - 80px); padding:1px 5px; background:rgba(255,255,255,0.75); font-size:10px; color:#333; }
+  #lev-painel{ flex:0 0 auto; box-sizing:border-box; padding:12px 12px calc(12px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid var(--panel-border); }
+  #lev-num{ display:grid; grid-template-columns:1.15fr 1fr; gap:10px; }
+  #lev-num small{ display:block; font-size:13px; color:var(--muted); }
+  #lev-num b{ display:block; font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  #lev-msg{ min-height:38px; margin:6px 0 8px; font-size:14px; line-height:19px; color:var(--ink-soft); }
+  #lev-msg.alerta{ color:var(--danger); font-weight:600; }
+  #lev-botoes{ display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+  #lev-botoes button{ grid-column:span 2; min-height:48px; padding:0 4px; display:flex; align-items:center; justify-content:center; gap:6px; border:1.5px solid var(--panel-border); border-radius:12px; background:#fff; color:var(--accent-dark); font-family:'Inter',sans-serif; font-size:14px; font-weight:600; }
+  #lev-botoes button.forte{ grid-column:span 3; min-height:54px; font-size:16px; background:var(--accent); border-color:var(--accent); color:#fff; }
+  #lev-botoes button.parar{ background:var(--danger); border-color:var(--danger); }
+  #lev-botoes button.ativo{ background:var(--accent-soft); border-color:var(--accent); }
+  #lev-botoes button:disabled{ opacity:0.4; }
+  #lev-botoes button:not(.forte) svg{ width:19px; height:19px; }
+  @media (max-width:350px){ #lev-botoes button:not(.forte) svg{ display:none; } #lev-num b{ font-size:17px; } #lev-botoes button.forte{ font-size:14.5px; } }
+  @media (orientation:landscape) and (max-height:520px){ #lev{ flex-direction:row; } #lev-painel{ width:300px; overflow:auto; border-top:none; border-left:1px solid var(--panel-border); } #lev-botoes button:not(.forte) svg{ display:none; } }
   @media (max-height:500px){
     #cel-topo{ min-height:42px !important; } #cel-topo button{ height:40px; }
     #cel-nav button{ flex-direction:row; min-height:42px; gap:4px; font-size:11.5px; } #cel-nav button span{ padding:2px 4px; }
@@ -2832,7 +2861,8 @@ function gpsMedia(leituras){
   // a precisão NÃO é dividida pelo número de leituras: leituras seguidas repetem o mesmo erro
   return { lat: lat/sp, lon: lon/sp, prec: prec/sp, n: boas.length };
 }
-function gpsColetar(){
+// "destino" (tela Levantamento): recebe a posição em vez de gravar direto no fim da lista
+function gpsColetar(destino){
   if(!navigator.geolocation){ alert('Este navegador não dá acesso ao GPS.'); return; }
   if(!window.isSecureContext){ alert('O GPS só funciona quando o programa é aberto pelo endereço https ou pelo aplicativo instalado.'); return; }
   const leituras = [], inicio = Date.now(); let trava = null, aberto = true;
@@ -2885,6 +2915,7 @@ function gpsColetar(){
     const mcAqui = Math.floor((m.lon+180)/6)*6-177;
     if(centralMeridianDeg !== null && !projIsRTMManaus && mcAqui !== centralMeridianDeg && !confirm('Você está no fuso '+((mcAqui+183)/6)+', mas o projeto está no fuso '+((centralMeridianDeg+183)/6)+'. O ponto será gravado no fuso do projeto. Continuar?')) return;
     fechar();
+    if(typeof destino === 'function'){ destino(m, nome, conf); return; }
     gpsDefineFuso(m.lat, m.lon);
     const u = latLonToUTM(m.lat, m.lon, centralMeridianDeg, COORD_SOUTHERN_HEMISPHERE);
     pushUndo();
@@ -10308,6 +10339,212 @@ async function handleShpUpload(evt){
   evt.target.value = '';
 }
 
+// ================= CROQUI RÁPIDO (folha A3 para mostrar ao cliente) =================
+// Desenho em escala de verdade: cada milímetro da folha é calculado aqui, sem passar pela tela.
+const CROQUI_CORES = [['#2F6B32','#E0EDDA'],['#9A6A00','#FBE8C6'],['#2A5B9A','#DFE8F5'],['#8A2F5B','#F6DFEA'],['#5B3F99','#E7E0F5'],['#0F6E6E','#D8EEEE']];
+const CROQUI_ESCALAS = [50,75,100,125,150,200,250,300,400,500,600,750,800,1000,1250,1500,2000,2500,3000,4000,5000,6000,7500,8000,10000,12500,15000,20000,25000,30000,40000,50000,75000,100000,150000,200000,250000,500000];
+function croquiAreas(){
+  const l = [], nome = document.getElementById('f-nome').value.trim();
+  if(vertices.length >= 3) l.push({ nome: nome || 'Imóvel 01', pts: vertices.map((v,i)=>({ ...v, nome:vLabel(i) })) });
+  extraAreas.forEach(a=>{ if(a.vertices.length >= 3) l.push({ nome:a.nome, pts:a.vertices.map((v,i)=>({ ...v, nome: v.nome || 'M'+(i+1) })) }); });
+  l.forEach((a,i)=>{
+    a.area = shoelaceArea(a.pts); a.perim = a.pts.reduce((s,p,j)=>s + distance(p, a.pts[(j+1)%a.pts.length]), 0);
+    a.cor = CROQUI_CORES[i % CROQUI_CORES.length];
+    const g = a.pts.filter(p=>p.gps && p.gps.prec > 0.5); a.aprox = g.length > 0;
+    a.pts.forEach(p=>{ p.tipo = p.gps ? (p.gps.tipo === 'trilha' ? 'trilha' : 'gps') : (/^\w{3,4}-[VP]-/i.test(p.nome) ? 'virtual' : 'marco'); });
+  });
+  return l;
+}
+function croquiAzimute(a, b){ const s = Math.round(azimuthDeg(a,b)*3600) % 1296000, d2 = n=>String(n).padStart(2,'0'); return `${Math.floor(s/3600)}°${d2(Math.floor(s/60)%60)}'${d2(s%60)}"`; }
+// ponto de dentro mais longe das bordas: é onde o texto da área cabe melhor
+function croquiMeio(pts){
+  const xs = pts.map(p=>p.x), ys = pts.map(p=>p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const c = { x:(x0+x1)/2, y:(y0+y1)/2 }, l = [];
+  for(let i=1;i<40;i++) for(let j=1;j<40;j++){
+    const p = { x:x0+(x1-x0)*i/40, y:y0+(y1-y0)*j/40 };
+    if(!pointInPolygon(p, pts)) continue;
+    let d = Infinity;
+    for(let k=0;k<pts.length;k++){
+      const a = pts[k], b = pts[(k+1)%pts.length], l2 = (b.x-a.x)**2 + (b.y-a.y)**2;
+      const t = l2 ? Math.max(0, Math.min(1, ((p.x-a.x)*(b.x-a.x) + (p.y-a.y)*(b.y-a.y))/l2)) : 0;
+      d = Math.min(d, Math.hypot(p.x-a.x-t*(b.x-a.x), p.y-a.y-t*(b.y-a.y)));
+    }
+    l.push({ p, d, c:distance(p, c) });
+  }
+  // área comprida tem muitos lugares quase iguais: fica o mais perto do centro
+  const max = Math.max(...l.map(o=>o.d)), boas = l.filter(o=>o.d >= max*0.8).sort((a,b)=>a.c-b.c);
+  return boas.length ? boas[0].p : c;
+}
+// satélite encaixado no quadro UTM do desenho (o norte do mapa e o da folha não são o mesmo)
+async function croquiSatelite(paraUTM, w, h){
+  const merc = (x,y)=>{ const u = paraUTM(x,y), g = utmToLatLon(u.x, u.y, centralMeridianDeg, COORD_SOUTHERN_HEMISPHERE); return mapaMercator(g.lat, g.lon); };
+  const a = merc(0,0), b = merc(w,0), c = merc(0,h), d = merc(w,h), W = 2000, H = Math.round(W*h/w);
+  const cx = { x0:Math.min(a.x,b.x,c.x,d.x), x1:Math.max(a.x,b.x,c.x,d.x), y0:Math.min(a.y,b.y,c.y,d.y), y1:Math.max(a.y,b.y,c.y,d.y) };
+  const mos = await mapaMosaico(cx, W, W*(cx.y1-cx.y0)/(cx.x1-cx.x0), 'satelite');
+  const qx = m=>(m.x-cx.x0)/(cx.x1-cx.x0)*mos.width, qy = m=>(m.y-cx.y0)/(cx.y1-cx.y0)*mos.height;
+  const m = new DOMMatrix([(qx(b)-qx(a))/W, (qy(b)-qy(a))/W, (qx(c)-qx(a))/H, (qy(c)-qy(a))/H, qx(a), qy(a)]).inverse();
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high'; g.setTransform(m.a, m.b, m.c, m.d, m.e, m.f); g.drawImage(mos, 0, 0);
+  return cv.toDataURL('image/jpeg', 0.88);
+}
+async function croquiPDF(comSatelite){
+  const areas = croquiAreas(); if(!areas.length) throw new Error('são necessários pelo menos 3 pontos');
+  const val = id=>document.getElementById(id).value.trim();
+  const { jsPDF } = window.jspdf, pdf = new jsPDF({ orientation:'landscape', unit:'mm', format:'a3', compress:true });
+  const letra = (t, neg, cor)=>{ pdf.setFont('helvetica', neg ? 'bold' : 'normal'); pdf.setFontSize(t); pdf.setTextColor(cor || '#111111'); };
+  const opaco = o=>pdf.setGState(new pdf.GState({ opacity:o, 'stroke-opacity':1 }));
+  const corta = (t, larg)=>{ t = String(t); if(pdf.getTextWidth(t) <= larg) return t; while(t && pdf.getTextWidth(t+'...') > larg) t = t.slice(0,-1); return t + '...'; };
+  const Q = { x:12, y:12, w:264, h:273 }; // quadro do desenho
+  const todos = areas.flatMap(a=>a.pts), xs = todos.map(p=>p.x), ys = todos.map(p=>p.y);
+  const Ex = (Math.min(...xs)+Math.max(...xs))/2, Ny = (Math.min(...ys)+Math.max(...ys))/2, larg = Math.max(...xs)-Math.min(...xs), alt = Math.max(...ys)-Math.min(...ys);
+  const ox = Q.x+Q.w/2, oy = Q.y+Q.h/2, segDe = k=>[1,2,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000].find(s=>s*k >= 9) || 20000;
+  // cantos da folha que não podem receber desenho: norte, escala e legenda
+  const cantos = k=>[[Q.x+Q.w-24,Q.y,24,42],[Q.x,Q.y+Q.h-28,5*segDe(k)*k+21,28],[Q.x+Q.w-68,Q.y+Q.h-26,68,26]];
+  const cabe = d=>{
+    const k = 1000/d; if(larg*k > 244 || alt*k > 250) return false;
+    const cs = cantos(k), dentro = (x,y)=>cs.some(c=>x > c[0]-2 && x < c[0]+c[2]+2 && y > c[1]-2 && y < c[1]+c[3]+2);
+    return areas.every(a=>a.pts.every((p,i)=>{ const q = a.pts[(i+1)%a.pts.length]; for(let t=0;t<1;t+=0.05) if(dentro(ox+(p.x+(q.x-p.x)*t-Ex)*k, oy-(p.y+(q.y-p.y)*t-Ny)*k)) return false; return true; }));
+  };
+  // com satélite, lote pequeno fica menor na folha: aparece a vizinhança e a imagem não estoura
+  const den = CROQUI_ESCALAS.filter(d=>!comSatelite || d >= 250).find(cabe) || Math.ceil(Math.max(larg*1000/200, alt*1000/200)/1000)*1000, k = 1000/den;
+  const X = e=>ox + (e-Ex)*k, Y = n=>oy - (n-Ny)*k;
+  const paraUTM = (px,py)=>({ x:Ex + (Q.x+px-ox)/k, y:Ny - (Q.y+py-oy)/k });
+  let aviso = '', sat = false;
+  if(comSatelite){
+    try{
+      if(centralMeridianDeg === null) throw new Error('falta o fuso');
+      pdf.addImage(await croquiSatelite(paraUTM, Q.w, Q.h), 'JPEG', Q.x, Q.y, Q.w, Q.h); sat = true;
+    }catch(e){ aviso = 'Não consegui baixar a imagem de satélite (' + e.message + '). O croqui saiu sem ela.'; }
+  }
+  // quadrícula
+  const passo = [1,2,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000,20000].find(p=>p*k >= 22) || 50000;
+  const a0 = paraUTM(0,Q.h), a1 = paraUTM(Q.w,0);
+  if(sat) pdf.setGState(new pdf.GState({ opacity:1, 'stroke-opacity':0.45 }));
+  pdf.setDrawColor(sat ? '#FFFFFF' : '#C9C9C9'); pdf.setLineWidth(0.18);
+  const eixosE = [], eixosN = [];
+  for(let e=Math.ceil(a0.x/passo)*passo; e<=a1.x; e+=passo){ pdf.line(X(e), Q.y, X(e), Q.y+Q.h); eixosE.push(e); }
+  for(let n=Math.ceil(a0.y/passo)*passo; n<=a1.y; n+=passo){ pdf.line(Q.x, Y(n), Q.x+Q.w, Y(n)); eixosN.push(n); }
+  opaco(1);
+  const placa = (x,y,w,h)=>{ opaco(0.85); pdf.setFillColor('#FFFFFF'); pdf.rect(x,y,w,h,'F'); opaco(1); };
+  letra(5.5, false, '#555555');
+  eixosE.forEach(e=>{ if(X(e) < Q.x+14 || X(e) > Q.x+Q.w-12) return; const t = 'E '+fmt(e,0), w = pdf.getTextWidth(t); placa(X(e)-w/2-0.6, Q.y+0.9, w+1.2, 2.7); pdf.text(t, X(e), Q.y+3, { align:'center' }); });
+  eixosN.forEach(n=>{ if(Y(n) < Q.y+16 || Y(n) > Q.y+Q.h-32) return; const t = 'N '+fmt(n,0), w = pdf.getTextWidth(t); placa(Q.x+0.9, Y(n)-w/2-0.6, 2.7, w+1.2); pdf.text(t, Q.x+3, Y(n)+w/2, { angle:90 }); });
+
+  // áreas
+  areas.forEach(a=>{
+    const p = a.pts.map(v=>[X(v.x), Y(v.y)]), ds = p.slice(1).map((q,i)=>[q[0]-p[i][0], q[1]-p[i][1]]);
+    pdf.setLineJoin('round');
+    if(sat){ pdf.setGState(new pdf.GState({ opacity:0.22, 'stroke-opacity':1 })); pdf.setDrawColor('#FFE14D'); pdf.setLineWidth(0.7); }
+    else { pdf.setGState(new pdf.GState({ opacity:0.85, 'stroke-opacity':1 })); pdf.setDrawColor(a.cor[0]); pdf.setLineWidth(0.45); }
+    pdf.setFillColor(a.cor[1]); pdf.lines(ds, p[0][0], p[0][1], [1,1], 'FD', true); opaco(1);
+  });
+  // o que já está ocupado na folha, pra nenhum nome cair em cima de outro
+  const seg = segDe(k), barra = 5*seg*k+17, ocupado = cantos(k);
+  const bate = r=>ocupado.some(o=>r[0] < o[0]+o[2] && r[0]+r[2] > o[0] && r[1] < o[1]+o[3] && r[1]+r[3] > o[1]);
+  const areaTxt = a=>a.aprox ? ['Área aprox.: '+fmt(a.area,0)+' m²', '('+fmt(a.area/10000, a.area < 10000 ? 3 : 2)+' ha)', 'Perímetro aprox.: '+fmt(a.perim,0)+' m'] : ['Área: '+fmt(a.area)+' m²', '('+fmt(a.area/10000,4)+' ha)', 'Perímetro: '+fmt(a.perim)+' m'];
+  areas.forEach(a=>{
+    const m = croquiMeio(a.pts), x = X(m.x), y = Y(m.y), t = areaTxt(a);
+    letra(13, true); const nome = corta(a.nome.toUpperCase(), 80), wn = pdf.getTextWidth(nome); letra(8, false); const w = Math.max(wn, ...t.map(s=>pdf.getTextWidth(s))) + 3;
+    const r = [x-w/2, y-9.5, w, 19]; ocupado.push(r); if(sat) placa(...r);
+    letra(13, true, a.cor[0]); pdf.text(nome, x, y-4.5, { align:'center' });
+    letra(8, false); t.forEach((s,i)=>pdf.text(s, x, y+1+i*3.5, { align:'center' }));
+  });
+  // vértices e nomes
+  const simbolo = (tipo, x, y)=>{
+    if(tipo === 'trilha' || tipo === 'virtual'){ pdf.setFillColor(sat ? '#FFE14D' : '#444444'); pdf.setDrawColor('#222222'); pdf.setLineWidth(0.1); pdf.triangle(x, y-1, x-0.9, y+0.7, x+0.9, y+0.7, 'FD'); }
+    else { pdf.setFillColor('#FFFFFF'); pdf.setDrawColor('#C00000'); pdf.setLineWidth(0.45); pdf.circle(x, y, 0.8, 'FD'); }
+  };
+  areas.forEach(a=>a.pts.forEach(v=>{ simbolo(v.tipo, X(v.x), Y(v.y)); ocupado.push([X(v.x)-1, Y(v.y)-1, 2, 2]); }));
+  areas.forEach(a=>a.pts.forEach((v,i)=>{
+    const n = a.pts.length, p = a.pts[(i+n-1)%n], q = a.pts[(i+1)%n], x = X(v.x), y = Y(v.y), trilha = v.tipo === 'trilha';
+    const un = (o)=>{ const l = Math.hypot(o.x-v.x, o.y-v.y) || 1; return [(o.x-v.x)/l, (o.y-v.y)/l]; }, u = un(p), w = un(q);
+    let dx = -(u[0]+w[0]), dy = -(u[1]+w[1]), l = Math.hypot(dx,dy);
+    if(l < 0.05){ dx = -u[1]; dy = u[0]; l = 1; }
+    dx /= l; dy /= l; const e = 1.5/k; if(pointInPolygon({ x:v.x+dx*e, y:v.y+dy*e }, a.pts)){ dx = -dx; dy = -dy; }
+    const ang = Math.atan2(-dy, dx); letra(trilha ? 5 : 6, false, trilha || v.tipo === 'virtual' ? '#333333' : '#A00000');
+    const t = corta(v.tipo === 'virtual' ? v.nome.split('-').pop() : v.nome, 34), tw = pdf.getTextWidth(t), th = 2.2; let lugar = null;
+    for(const r of [3.2, 5.5, 8]){ for(const g of [0, 40, -40, 80, -80, 125, -125, 180]){
+      const aa = ang + g*Math.PI/180, cx = x + Math.cos(aa)*(r+tw/2*Math.abs(Math.cos(aa))), cy = y + Math.sin(aa)*r, c = [cx-tw/2-0.4, cy-th/2-0.2, tw+0.8, th+0.4];
+      if(c[0] < Q.x+4.5 || c[0]+c[2] > Q.x+Q.w-1 || c[1] < Q.y+4.5 || c[1]+c[3] > Q.y+Q.h-1 || bate(c)) continue;
+      lugar = { c, cx, cy, r }; break; } if(lugar) break; }
+    if(!lugar) return; // sem espaço: o ponto continua na lista ao lado
+    ocupado.push(lugar.c); if(sat) placa(...lugar.c);
+    if(lugar.r > 4){ pdf.setDrawColor('#999999'); pdf.setLineWidth(0.12); pdf.line(x, y, Math.max(lugar.c[0], Math.min(x, lugar.c[0]+lugar.c[2])), lugar.cy); }
+    pdf.text(t, lugar.cx, lugar.cy+0.75, { align:'center' });
+  }));
+
+  // norte
+  const nx = Q.x+Q.w-12; placa(nx-7, Q.y+6, 14, 33); letra(15, true); pdf.text('N', nx, Q.y+13, { align:'center' });
+  pdf.setFillColor('#222222'); pdf.triangle(nx, Q.y+15, nx-3.4, Q.y+22, nx+3.4, Q.y+22, 'F'); pdf.rect(nx-1.1, Q.y+21.9, 2.2, 10, 'F'); letra(6, false); pdf.text('NQ', nx, Q.y+36.5, { align:'center' });
+  // escala gráfica
+  const bx = Q.x+7, by = Q.y+Q.h-14;
+  placa(Q.x+2, by-8, barra, 18);
+  for(let i=0;i<5;i++){ pdf.setFillColor(i%2 ? '#FFFFFF' : '#222222'); pdf.setDrawColor('#222222'); pdf.setLineWidth(0.2); pdf.rect(bx+i*seg*k, by, seg*k, 1.8, 'FD'); }
+  letra(6.5, false); for(let i=0;i<=5;i++) pdf.text(fmt(i*seg,0) + (i === 5 ? ' m' : ''), bx+i*seg*k, by-1.5, { align:'center' });
+  letra(7.5, true); pdf.text('ESCALA 1:'+fmt(den,0), bx, by+6);
+  // legenda
+  const nomes = { marco:'Vértice (marco)', virtual:'Vértice virtual', gps:'Ponto marcado com GPS', trilha:'Trajeto caminhado com GPS' }, tipos = ['marco','virtual','gps','trilha'].filter(t=>todos.some(p=>p.tipo === t));
+  const lh = tipos.length*5+4, lw = 54, lx = Q.x+Q.w-lw-4, ly = Q.y+Q.h-lh-4-(sat ? 3 : 0);
+  pdf.setFillColor('#FFFFFF'); pdf.setDrawColor('#888888'); pdf.setLineWidth(0.2); pdf.rect(lx, ly, lw, lh, 'FD');
+  tipos.forEach((t,i)=>{ simbolo(t, lx+5, ly+4.5+i*5); letra(7, false); pdf.text(nomes[t], lx+9, ly+5.4+i*5); });
+  if(sat){ letra(5, false, '#222222'); const c = MAPA_TIPOS.satelite.credito, w = pdf.getTextWidth(c); placa(Q.x+Q.w-w-1.6, Q.y+Q.h-2.6, w+1.6, 2.6); pdf.text(c, Q.x+Q.w-0.8, Q.y+Q.h-0.8, { align:'right' }); }
+
+  // ---- lista de coordenadas: coluna ao lado do desenho e, se não couber, outra folha ----
+  const C = { x:280, w:128 }, yTit = 214; let cx = C.x, cy = 24, fimCol = yTit-9, colunas = [];
+  const moldura = ()=>{ pdf.setDrawColor('#111111'); pdf.setLineWidth(0.6); pdf.rect(8, 8, 404, 281); };
+  const nota = [], temZ = todos.some(p=>p.z !== null && p.z !== undefined && !isNaN(p.z)), temPrec = todos.some(p=>p.gps), extra = temZ ? 'ALT. (m)' : (temPrec ? 'GPS (± m)' : null);
+  const larguras = extra ? [30,24,26,15,18,15] : [34,27,29,0,20,18];
+  const titulos = ['VÉRTICE','ESTE (m)','NORTE (m)',extra,'AZIMUTE','DIST. (m)'], meio = larguras.map((w,i)=>larguras.slice(0,i).reduce((s,v)=>s+v,0)+w/2);
+  const linhas = todos.length, rh = Math.max(2.9, Math.min(4, (fimCol-24-areas.length*12)/Math.max(1,linhas))), ft = rh < 3.5 ? 5.3 : 6.2;
+  const proxima = ()=>{
+    if(colunas.length){ cx = colunas.shift(); cy = 24; return; }
+    pdf.addPage('a3','landscape'); moldura(); letra(13, true); pdf.text('LISTA DE COORDENADAS (continuação)', 210, 17, { align:'center' });
+    colunas = [146, 280]; cx = 12; cy = 24; fimCol = 283;
+  };
+  const cabeca = (a, cont)=>{
+    pdf.setFillColor(a.cor[0]); pdf.rect(cx, cy, C.w, 5, 'F'); letra(7, true, '#FFFFFF');
+    pdf.text(corta(`${a.nome.toUpperCase()}${cont ? ' (cont.)' : ''} – ${a.aprox ? fmt(a.area/10000,2) : fmt(a.area/10000,4)} ha – Perím. ${fmt(a.perim, a.aprox ? 0 : 2)} m`, C.w-4), cx+2, cy+3.5);
+    cy += 5; pdf.setFillColor('#E9E9E9'); pdf.setDrawColor('#777777'); pdf.setLineWidth(0.15); pdf.rect(cx, cy, C.w, 4, 'FD'); letra(5.6, true);
+    titulos.forEach((t,i)=>{ if(t) pdf.text(t, cx+meio[i], cy+2.8, { align:'center' }); }); cy += 4;
+  };
+  letra(13, true); pdf.text('LISTA DE COORDENADAS', C.x+C.w/2, 17, { align:'center' });
+  areas.forEach(a=>{
+    if(cy+9+rh*2 > fimCol) proxima();
+    cabeca(a); let topoL = cy;
+    const fecha = ()=>{ pdf.setDrawColor('#777777'); pdf.setLineWidth(0.15); pdf.rect(cx, topoL, C.w, cy-topoL); larguras.reduce((s,w)=>{ if(s && w) pdf.line(cx+s, topoL-4, cx+s, cy); return s+w; }, 0); };
+    a.pts.forEach((v,i)=>{
+      if(cy+rh > fimCol){ fecha(); proxima(); cabeca(a, true); topoL = cy; }
+      if(i%2){ pdf.setFillColor('#F4F4F4'); pdf.rect(cx, cy, C.w, rh, 'F'); }
+      const q = a.pts[(i+1)%a.pts.length], cd = v.gps && v.gps.prec > 0.5 ? 1 : 3; letra(ft, false);
+      const ex = temZ ? (v.z === null || v.z === undefined || isNaN(v.z) ? '–' : fmt(v.z)) : (v.gps ? fmt(v.gps.prec, v.gps.prec > 0.5 ? 1 : 2) : '–');
+      [corta(v.nome, larguras[0]-1.5), fmt(v.x,cd), fmt(v.y,cd), extra ? ex : '', croquiAzimute(v,q), fmt(distance(v,q), cd === 1 ? 1 : 2)].forEach((t,j)=>{ if(t) pdf.text(t, cx+meio[j], cy+rh/2+ft*0.125, { align:'center' }); });
+      cy += rh;
+    });
+    fecha(); cy += 3.5;
+  });
+  const paginas = pdf.internal.getNumberOfPages(); pdf.setPage(1);
+
+  // ---- molduras e quadro do título ----
+  moldura(); pdf.setLineWidth(0.45); pdf.rect(Q.x, Q.y, Q.w, Q.h);
+  letra(5.8, false, '#333333'); pdf.text('Azimute e distância de cada vértice para o seguinte (o último fecha no primeiro).' + (paginas > 1 ? ' A lista continua na folha 2.' : ''), C.x, yTit-3);
+  pdf.setDrawColor('#111111'); pdf.setLineWidth(0.4); pdf.line(Q.x+Q.w+2, yTit, 412, yTit); pdf.line(Q.x+Q.w+2, yTit, Q.x+Q.w+2, 289); pdf.line(Q.x+Q.w+2, yTit+9, 412, yTit+9);
+  letra(11, true); pdf.text(corta('CROQUI DE SITUAÇÃO' + (areas.length > 1 ? ` – ${areas.length} ÁREAS` : ' – ' + areas[0].nome.toUpperCase()), 130), C.x+C.w/2, yTit+6, { align:'center' });
+  const z = centralMeridianDeg === null ? null : Math.round((centralMeridianDeg+183)/6), total = areas.reduce((s,a)=>s+a.area,0), aprox = areas.some(a=>a.aprox);
+  const hoje = new Date().toLocaleDateString('pt-BR'), lugar = [val('f-municipio'), val('f-uf')].filter(Boolean).join(' - ');
+  const campos = [['SISTEMA', z === null ? 'UTM – '+COORD_DATUM+' – fuso não informado' : (projIsRTMManaus ? 'RTM Manaus – '+COORD_DATUM : `UTM – ${COORD_DATUM} – Fuso ${z} ${projHemisferioNorte ? 'Norte' : 'Sul'} (MC ${Math.abs(centralMeridianDeg)}° W)`)],
+    ['ESCALA', `1:${fmt(den,0)} (folha A3)`], [areas.length > 1 ? 'ÁREA TOTAL' : 'ÁREA', aprox ? `aprox. ${fmt(total,0)} m² (${fmt(total/10000, total < 10000 ? 3 : 2)} ha)` : `${fmt(total)} m² (${fmt(total/10000,4)} ha)`],
+    ['PROPRIETÁRIO', val('f-prop')], ['MUNICÍPIO', lugar], ['DATA', val('f-data') || hoje]].filter(c=>c[1]);
+  campos.forEach((c,i)=>{ letra(7, true); pdf.text(c[0], C.x, yTit+14.5+i*4.3); letra(7, false); pdf.text(corta(c[1], C.w-26), C.x+25, yTit+14.5+i*4.3); });
+  if(aprox){
+    const pr = todos.filter(p=>p.gps).map(p=>p.gps.prec).sort((a,b)=>a-b), med = pr[Math.floor(pr.length/2)];
+    letra(6.8, true, '#A00000'); pdf.text(pdf.splitTextToSize(`Levantamento expedito com GPS de celular (precisão informada de cerca de ± ${fmt(med,0)} m). Área e medidas aproximadas. Não serve para demarcar divisa, registro em cartório ou INCRA.`, C.w), C.x, yTit+43);
+  }
+  pdf.setDrawColor('#111111'); pdf.setLineWidth(0.3); pdf.line(C.x+18, 278, C.x+C.w-18, 278); letra(7.5, true); pdf.text(corta(val('f-rt-nome') || 'Responsável Técnico', 90), C.x+C.w/2, 281.8, { align:'center' });
+  letra(6, false, '#444444'); pdf.text(corta([val('f-formacao'), val('f-conselho')].filter(Boolean).join(' – ') || 'Nome / Registro profissional', 90), C.x+C.w/2, 285, { align:'center' });
+  const arq = (areas[0].nome || 'croqui').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase();
+  return { blob: pdf.output('blob'), filename: 'croqui-' + arq + '.pdf', description:'Arquivo PDF', mimeType:'application/pdf', extension:'.pdf', aviso, den, paginas };
+}
+
 async function exportKML(returnFile){
   if(vertices.length < 3){ alert('Adicione ao menos 3 vértices para exportar a poligonal.'); return; }
   const cm = centralMeridianDeg !== null ? centralMeridianDeg : -63;
@@ -14328,12 +14565,12 @@ if(celToque) (function(){
   paineis('aparencia')[0].before(chips);
   chips.addEventListener('click', ev=>{ const b = ev.target.closest('button'); if(b) ir('aparencia', b.dataset.sec); });
   const bloco = (acao, icone, nome)=>`<button class="cel-bloco" data-acao="${acao}">${svg(I[icone])}<b>${nome}</b></button>`;
-  const inicio = novo('div','cel-inicio','cel-so-app', `<div class="cel-cartao"><button id="cel-renomear" aria-label="Renomear projeto"><b></b>${svg(I.digitar)}</button><input type="text" id="cel-nome" aria-label="Nome do projeto" placeholder="Nome do projeto" autocomplete="off" autocapitalize="words" enterkeyhint="done"><span></span></div><div class="cel-blocos">${bloco('coletar','importar','Coletar ponto')}${bloco('planta','planta','Ver planta')}${bloco('pdf','exportar','Enviar planta em PDF')}${bloco('salvar','salvar','Salvar projeto')}${bloco('abrir','abrir','Abrir projeto')}${bloco('novo','novo','Novo projeto')}</div>`);
+  const inicio = novo('div','cel-inicio','cel-so-app', `<div class="cel-cartao"><button id="cel-renomear" aria-label="Renomear projeto"><b></b>${svg(I.digitar)}</button><input type="text" id="cel-nome" aria-label="Nome do projeto" placeholder="Nome do projeto" autocomplete="off" autocapitalize="words" enterkeyhint="done"><span></span></div><div class="cel-blocos">${bloco('levantar','areas','Levantamento com GPS').replace('cel-bloco','cel-bloco cel-largo')}${bloco('coletar','importar','Coletar ponto')}${bloco('planta','planta','Ver planta')}${bloco('pdf','exportar','Enviar planta em PDF')}${bloco('salvar','salvar','Salvar projeto')}${bloco('abrir','abrir','Abrir projeto')}${bloco('novo','novo','Novo projeto')}</div>`);
   paineis('projeto')[0].insertBefore(inicio, paineis('projeto')[0].firstChild);
   const credito = document.querySelector('.sidebar').lastElementChild; if(/Desenvolvido/.test(credito.textContent)) credito.classList.add('cel-credito');
 
   const ACOES = {
-    coletar: gpsColetar, planta: ()=>ir('planta'), salvar: ()=>saveProject(), abrir: ()=>$('f-project').click(),
+    levantar: ()=>levAbrir(), coletar: ()=>gpsColetar(), planta: ()=>ir('planta'), salvar: ()=>saveProject(), abrir: ()=>$('f-project').click(),
     pdf: async b=>{
       if(vertices.length < 3){ autoFaixa('A planta precisa de pelo menos 3 pontos.', [['Adicionar pontos', ()=>ir('importar')]]); return; }
       const t = b.querySelector('b'), antes = t.textContent; t.textContent = 'Gerando…'; b.disabled = true;
@@ -14358,14 +14595,280 @@ if(celToque) (function(){
     if(!cartao.classList.contains('editando')) return;
     cartao.classList.remove('editando'); campoNome.blur();
     const nome = campoNome.value.trim();
-    if(grava && nome !== $('f-nome').value.trim()){
-      $('f-nome').value = nome;
-      ['input','change'].forEach(t=>$('f-nome').dispatchEvent(new Event(t, { bubbles:true })));
-    }
+    if(grava) gravaNome(nome);
     atualiza();
   }
   campoNome.addEventListener('blur', ()=>fechaNome(true));
   campoNome.addEventListener('keydown', ev=>{ if(ev.key === 'Enter'){ ev.preventDefault(); fechaNome(true); } else if(ev.key === 'Escape') fechaNome(false); });
+
+  // ---- Levantamento: mapa com a posição, pontos, caminhada, medida rápida e croqui ----
+  Object.assign(I, { alvo:'<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>', tudo:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>', regua:'<path d="M3 16L16 3l5 5L8 21z"/><path d="M7 12l2 2M10 9l2 2M13 6l2 2"/>' });
+  const LEV_GUARDA = 'geodatum-caminhada', RAIO = Math.PI/180;
+  let lev = null;
+  const levMerc = (lat,lon)=>mapaMercator(lat, lon);
+  const levGeo = m=>({ lon:m.x*360-180, lat:Math.atan(Math.sinh(Math.PI*(1-2*m.y)))/RAIO });
+  const levMetros = (a,b)=>Math.hypot((a.lat-b.lat)*111320, (a.lon-b.lon)*111320*Math.cos(a.lat*RAIO));
+  const levUTM = p=>{ const u = latLonToUTM(p.lat, p.lon, centralMeridianDeg !== null ? centralMeridianDeg : lev.mc, COORD_SOUTHERN_HEMISPHERE); return { x:u.easting, y:u.northing }; };
+  const levTam = t=>fmt(t, t < 100 ? 1 : 0) + ' m';
+
+  function levAbrir(){
+    if(lev) return;
+    if(vertices.length && centralMeridianDeg === null){ autoFaixa('Os pontos deste projeto estão sem fuso. Escolha o fuso para ver o lugar no mapa.', [['Escolher fuso', ()=>ir('projeto','fuso')]]); return; }
+    const faixa = $('auto-faixa'); if(faixa) faixa.remove();
+    const el = novo('div','lev','', `<div id="lev-mapa"><canvas></canvas><button id="lev-volta" aria-label="Sair do levantamento">${svg(I.voltar)}</button><div id="lev-gps" role="status">Procurando GPS…</div><button id="lev-tudo" aria-label="Ver a área toda">${svg(I.tudo)}</button><button id="lev-eu" aria-label="Ir para a minha posição">${svg(I.alvo)}</button><div id="lev-credito">${MAPA_TIPOS.satelite.credito}</div></div>
+      <div id="lev-painel"><div id="lev-num"><div><small id="lev-ra">Área</small><b id="lev-area"></b></div><div><small id="lev-rp">Perímetro</small><b id="lev-perim"></b></div></div><div id="lev-msg" role="status"></div>
+      <div id="lev-botoes"><button class="forte" id="lev-ponto">Marcar ponto</button><button class="forte" id="lev-anda">Caminhar</button><button id="lev-medir">${svg(I.regua)}Medir</button><button id="lev-desfaz">${svg(I.desfazer)}Desfazer</button><button id="lev-croqui">${svg(I.exportar)}Croqui</button></div></div>`);
+    document.body.appendChild(el);
+    lev = { el, cv:el.querySelector('canvas'), x:0.35, y:0.53, z:4, segue:true, pos:null, trilha:null, medida:null, quadros:new Map(), teto:new Map(), aviso:'', mc:-63, dedos:new Map(), leituraEm:0 };
+    if(vertices.length) levVerTudo(true);
+    lev.vigia = navigator.geolocation ? navigator.geolocation.watchPosition(levPosicao, levSemGps, { enableHighAccuracy:true, maximumAge:0, timeout:30000 }) : null;
+    if(lev.vigia === null || !window.isSecureContext) $('lev-gps').textContent = 'GPS indisponível';
+    levAcesa();
+    lev.ro = new ResizeObserver(()=>levPinta()); lev.ro.observe(lev.cv);
+    lev.relogio = setInterval(()=>{ if(lev.leituraEm && Date.now()-lev.leituraEm > 15000) $('lev-gps').textContent = 'Sinal de GPS perdido'; }, 3000);
+    $('lev-volta').onclick = levFechar;
+    $('lev-eu').onclick = ()=>{ lev.segue = true; if(lev.pos){ levCentra(lev.pos); if(lev.z < 16) lev.z = 18; } levPinta(); };
+    $('lev-tudo').onclick = ()=>levVerTudo();
+    $('lev-ponto').onclick = levMarca;
+    $('lev-anda').onclick = ()=>lev.trilha ? levTermina() : levComeca();
+    $('lev-medir').onclick = ()=>{ lev.medida = lev.medida ? null : []; lev.aviso = ''; levAtualiza(); };
+    $('lev-desfaz').onclick = ()=>{ lev.aviso = ''; if(lev.medida) lev.medida.pop(); else undoAction(); levAtualiza(); };
+    $('lev-croqui').onclick = levFolhaCroqui;
+    levDedos(); history.pushState({ cel:1 }, '');
+    let guardada = null; try{ guardada = JSON.parse(localStorage.getItem(LEV_GUARDA)); }catch(e){}
+    if(guardada && guardada.pts && guardada.pts.length){
+      if(confirm(`Há uma caminhada não terminada, de ${autoData(guardada.quando)}, com ${guardada.pts.length} pontos.\n\nOK: continuar essa caminhada.\nCancelar: apagar essa caminhada.`)){ lev.trilha = guardada.pts; lev.mc = Math.floor((lev.trilha[0].lon+180)/6)*6-177; levVerTudo(); }
+      else localStorage.removeItem(LEV_GUARDA);
+    }
+    levAtualiza();
+  }
+  function levFechar(){
+    if(!lev) return true;
+    if(lev.trilha && !confirm('A caminhada ainda está sendo gravada. Terminar e sair?')) return false;
+    if(lev.trilha) levTermina();
+    if(lev.vigia !== null) navigator.geolocation.clearWatch(lev.vigia);
+    clearInterval(lev.relogio); lev.ro.disconnect(); if(lev.trava) lev.trava.release().catch(()=>{});
+    lev.el.remove(); lev = null; ir('projeto'); return true;
+  }
+  function levAcesa(){
+    if(!navigator.wakeLock || !lev) return;
+    navigator.wakeLock.request('screen').then(w=>{ if(lev) lev.trava = w; else w.release(); }).catch(()=>{});
+  }
+  document.addEventListener('visibilitychange', ()=>{
+    if(!lev) return;
+    if(document.hidden){ lev.sumiu = Date.now(); return; }
+    levAcesa();
+    const s = lev.sumiu ? Math.round((Date.now()-lev.sumiu)/1000) : 0; lev.sumiu = 0;
+    if(lev.trilha && s > 5){ lev.aviso = `A tela ficou apagada ou em outro app por ${s < 90 ? s+' s' : Math.round(s/60)+' min'}. Esse trecho não foi gravado: volte até onde parou.`; levAtualiza(); }
+  });
+
+  // ---- GPS ----
+  function levSemGps(e){
+    if(!lev || (lev.pos && Date.now()-lev.leituraEm < 30000)) return;
+    $('lev-gps').textContent = e.code === 1 ? 'Localização bloqueada' : 'Sem sinal de GPS';
+    if(e.code === 1){ lev.aviso = 'Libere a localização para este programa nas configurações do celular e abra de novo.'; levAtualiza(); }
+  }
+  function levPosicao(p){
+    if(!lev) return;
+    const c = p.coords, nova = { lat:c.latitude, lon:c.longitude, prec:Math.max(c.accuracy || 999, 0.005), t:Date.now() }, primeira = !lev.pos;
+    lev.pos = nova; lev.leituraEm = nova.t; if(!vertices.length && !lev.trilha) lev.mc = Math.floor((nova.lon+180)/6)*6-177;
+    $('lev-gps').textContent = 'GPS ± ' + fmt(nova.prec, nova.prec < 1 ? 2 : 0) + ' m' + (nova.prec > 20 ? ' (fraco)' : '');
+    if(lev.trilha && !$('gps-folha')) levAnda(nova);
+    if(lev.segue && !lev.medida){ if(primeira && lev.z < 16) lev.z = 18; levCentra(nova); }
+    levAtualiza();
+  }
+  function levAnda(n){
+    const t = lev.trilha, u = t[t.length-1];
+    if(n.prec > 20){ lev.fraco = true; return; } // posição ruim entorta o contorno: espera melhorar
+    lev.fraco = false;
+    if(u){
+      const d = levMetros(u, n), seg = Math.max(1, (n.t-(u.t || n.t))/1000);
+      if(d < Math.max(2, Math.min(n.prec,10)*0.6) || d/seg > 30) return; // parado (o GPS "passeia") ou salto impossível
+    }
+    t.push({ lat:n.lat, lon:n.lon, prec:n.prec, t:n.t }); levGuarda();
+  }
+  function levGuarda(){ try{ localStorage.setItem(LEV_GUARDA, JSON.stringify({ quando:Date.now(), pts:lev.trilha })); }catch(e){} }
+
+  // ---- marcar, caminhar ----
+  // projeto que veio do computador: não mistura sem avisar
+  const levPode = ()=>!vertices.some(v=>!v.gps) || lev.misturar || (lev.misturar = confirm(`Este projeto já tem ${vertices.length} pontos que não são do GPS. Os novos entram na continuação deles e mudam a área.\n\nPara começar uma área nova, toque em Cancelar, saia e use "Novo projeto".`));
+  const levFusoCerto = lon=>centralMeridianDeg === null || projIsRTMManaus || !vertices.length || Math.floor((lon+180)/6)*6-177 === centralMeridianDeg || confirm('Você está em um fuso diferente do projeto. Os pontos serão gravados no fuso do projeto. Continuar?');
+  function levVertice(p, tipo){
+    const u = latLonToUTM(p.lat, p.lon, centralMeridianDeg, COORD_SOUTHERN_HEMISPHERE);
+    const v = { x:u.easting, y:u.northing, z:null, conf:p.conf || '—', gps:{ prec:p.prec, leituras:p.n || 1, quando:p.t || Date.now() } };
+    if(tipo) v.gps.tipo = tipo; if(p.nome) v.nome = p.nome; return v;
+  }
+  function levMarca(){
+    if(!lev.trilha && !levPode()) return;
+    gpsColetar((m, nome, conf)=>{
+      if(!lev) return;
+      const p = { lat:m.lat, lon:m.lon, prec:m.prec, n:m.n, nome, conf, t:Date.now() };
+      if(lev.trilha){ lev.trilha.push({ ...p, fixo:1 }); levGuarda(); lev.aviso = `Canto marcado (± ${fmt(m.prec)} m). Continue andando.`; }
+      else { // o aviso de fuso diferente já foi dado na janela de coleta
+        gpsDefineFuso(m.lat, m.lon); pushUndo(); if(!vertices.length) azDistLegs = [];
+        vertices.push(levVertice(p)); render(); lev.aviso = `Ponto ${vLabel(vertices.length-1)} gravado (± ${fmt(m.prec)} m).`;
+      }
+      levAtualiza();
+    });
+  }
+  function levComeca(){
+    if(!lev.pos){ lev.aviso = 'Espere o GPS encontrar a sua posição.'; levAtualiza(); return; }
+    if(!levPode() || !levFusoCerto(lev.pos.lon)) return;
+    lev.trilha = []; lev.medida = null; lev.aviso = ''; lev.segue = true; levAnda({ ...lev.pos, t:Date.now() }); levCentra(lev.pos); levAtualiza();
+  }
+  // tira os pontos que não mudam o desenho do trajeto (até 2 m de diferença)
+  function levSimples(p, tol){
+    if(p.length < 3) return p;
+    const a = p[0], b = p[p.length-1], l = Math.hypot(b.x-a.x, b.y-a.y); let pior = 0, i0 = 0;
+    for(let i=1;i<p.length-1;i++){ const t = l ? Math.max(0, Math.min(1, ((p[i].x-a.x)*(b.x-a.x)+(p[i].y-a.y)*(b.y-a.y))/(l*l))) : 0, d = Math.hypot(p[i].x-a.x-t*(b.x-a.x), p[i].y-a.y-t*(b.y-a.y)); if(d > pior){ pior = d; i0 = i; } }
+    return pior <= tol ? [a, b] : levSimples(p.slice(0, i0+1), tol).slice(0,-1).concat(levSimples(p.slice(i0), tol));
+  }
+  function levTermina(){
+    const t = lev.trilha; lev.trilha = null; lev.fraco = false;
+    try{ localStorage.removeItem(LEV_GUARDA); }catch(e){}
+    if(!t.length){ lev.aviso = 'Nenhum ponto foi gravado na caminhada.'; levAtualiza(); return; }
+    gpsDefineFuso(t[0].lat, t[0].lon);
+    const pts = t.map(p=>levVertice(p, p.fixo ? null : 'trilha')), ini = vertices[0] || pts[0];
+    // voltou ao começo: o contorno já fecha sozinho, os pontos repetidos do fim saem
+    while(pts.length > 3 && !t[pts.length-1].fixo && distance(pts[pts.length-1], ini) < Math.max(4, Math.min(t[pts.length-1].prec, 10))) pts.pop();
+    const fechou = distance(pts[pts.length-1], ini) < 15 && pts.length > 3; // a última ponta entra na limpeza junto com o começo
+    let fica = [], trecho = []; // os cantos marcados nunca saem
+    pts.forEach((v,i)=>{ trecho.push(v); if(i === pts.length-1 || (i && t[i].fixo)){ const fim = i === pts.length-1 && fechou && !t[i].fixo; let s = levSimples(fim ? trecho.concat([ini]) : trecho, 2); if(fim) s = s.slice(0,-1); fica = fica.concat(fica.length ? s.slice(1) : s); trecho = [v]; } });
+    pushUndo(); if(!vertices.length) azDistLegs = [];
+    vertices = vertices.concat(fica); render(); autoGravar();
+    lev.aviso = vertices.length > 2 ? `Caminhada gravada com ${fica.length} pontos. A área foi fechada.` : 'Caminhada gravada. Faltam pontos para fechar a área.';
+    levVerTudo(); levAtualiza();
+  }
+
+  // ---- números e mensagens ----
+  function levAtualiza(){
+    if(!lev) return;
+    const t = lev.trilha, pts = t ? vertices.concat(t.map(levUTM)) : vertices, n = pts.length, med = lev.medida;
+    let rot = ['Área','Perímetro'], a = n > 2 ? shoelaceArea(pts) : 0, comp = pts.reduce((s,p,i)=>i ? s+distance(pts[i-1],p) : 0, 0), per = n > 2 ? comp + distance(pts[n-1], pts[0]) : comp, msg = '';
+    if(med){
+      const m = med.map(levUTM), soma = m.reduce((s,p,i)=>i ? s+distance(m[i-1],p) : 0, 0), ult = m.length > 1 ? distance(m[m.length-2], m[m.length-1]) : 0;
+      rot = ['Distância', m.length > 2 ? 'Total' : 'Azimute']; $('lev-area').textContent = fmt(ult) + ' m';
+      $('lev-perim').textContent = m.length > 2 ? fmt(soma) + ' m' : (m.length === 2 ? croquiAzimute(m[0], m[1]) : '–');
+      msg = m.length < 2 ? 'Toque em dois lugares do mapa. Perto de um ponto marcado, a medida gruda nele.' : (m.length > 2 ? `Área dentro da medida: ${fmt(shoelaceArea(m),0)} m².` : 'Toque em mais lugares para somar, ou em Medir para sair.');
+    } else {
+      $('lev-area').textContent = n > 2 ? fmt(a, a < 1000 ? 1 : 0) + ' m²' : '–'; $('lev-perim').textContent = n > 1 ? levTam(per) : '–';
+      const ult = pts[n-1], aqui = lev.pos && n ? distance(levUTM(lev.pos), ult) : null, ha = a >= 10000 ? ` ${fmt(a/10000,2)} ha.` : '';
+      if(t) msg = lev.fraco ? 'Sinal fraco. Pare em céu aberto até melhorar.' : `Gravando: ${levTam(t.reduce((s,p,i)=>i ? s+levMetros(t[i-1],p) : 0, 0))} andados.${ha} Deixe a tela acesa.`;
+      else if(n > 2 && n < 400 && polygonSelfIntersects(pts)) msg = 'O contorno se cruza, então a área está errada. Confira a ordem dos pontos.';
+      else if(!n) msg = 'Marque cada canto parado, ou toque em Caminhar e ande pela divisa.';
+      else msg = `${pontos(n)}.${ha}` + (aqui !== null ? ` Você está a ${levTam(aqui)} do último.` : '');
+    }
+    const alerta = /^(O contorno|Sinal fraco)/.test(msg) || /^(A tela|Libere)/.test(lev.aviso);
+    $('lev-ra').textContent = rot[0]; $('lev-rp').textContent = rot[1];
+    $('lev-msg').textContent = lev.aviso && !med ? lev.aviso + (/^O contorno/.test(msg) ? ' ' + msg : '') : msg; $('lev-msg').classList.toggle('alerta', alerta);
+    $('lev-ponto').textContent = t ? 'Marcar canto' : 'Marcar ponto'; $('lev-anda').textContent = t ? 'Terminar' : 'Caminhar'; $('lev-anda').classList.toggle('parar', !!t);
+    $('lev-medir').classList.toggle('ativo', !!med); $('lev-medir').setAttribute('aria-pressed', !!med);
+    $('lev-desfaz').disabled = med ? !med.length : (!!t || !undoStack.length); $('lev-croqui').disabled = !!t || (vertices.length < 3);
+    $('lev-eu').classList.toggle('ativo', lev.segue);
+    levPinta();
+  }
+
+  // ---- mapa ----
+  const levMundo = ()=>256*2**lev.z;
+  const levTela = m=>({ x:(m.x-lev.x)*levMundo() + lev.cv.clientWidth/2, y:(m.y-lev.y)*levMundo() + lev.cv.clientHeight/2 });
+  const levChao = (px,py)=>({ x:lev.x + (px-lev.cv.clientWidth/2)/levMundo(), y:lev.y + (py-lev.cv.clientHeight/2)/levMundo() });
+  const levCentra = p=>{ const m = levMerc(p.lat, p.lon); lev.x = m.x; lev.y = m.y; };
+  const levVertGeo = ()=>vertices.map(v=>utmToLatLon(v.x, v.y, centralMeridianDeg, COORD_SOUTHERN_HEMISPHERE));
+  function levVerTudo(manual){
+    const g = levVertGeo().concat(lev.trilha || []); if(!g.length) return;
+    const m = g.map(p=>levMerc(p.lat,p.lon)), xs = m.map(p=>p.x), ys = m.map(p=>p.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    lev.x = (x0+x1)/2; lev.y = (y0+y1)/2; const w = lev.cv.clientWidth-90, h = lev.cv.clientHeight-130;
+    lev.z = Math.max(3, Math.min(19.5, Math.log2(Math.min(w/Math.max(x1-x0,1e-9), h/Math.max(y1-y0,1e-9))/256)));
+    lev.segue = false; $('lev-eu').classList.remove('ativo'); levPinta();
+  }
+  // até que zoom a Esri tem imagem de verdade neste lugar
+  function levTeto(){
+    const n = 2**12, ch = Math.floor(lev.x*n)+'/'+Math.floor(lev.y*n), t = lev.teto.get(ch); if(t) return t;
+    if(lev.z < 13) return 17;
+    lev.teto.set(ch, 17); const x = lev.x, y = lev.y, meu = lev;
+    (async()=>{ for(let z=19; z>=15; z--){ if(await mapaTemImagem(z, Math.floor(y*2**z), Math.floor(x*2**z), 1, 1)){ meu.teto.set(ch, z); levPinta(); return; } } setTimeout(()=>meu.teto.delete(ch), 30000); })();
+    return 17;
+  }
+  function levQuadro(z, r, c){
+    const ch = z+'/'+r+'/'+c; let q = lev.quadros.get(ch);
+    if(q && !(q.falhou && Date.now()-q.falhou > 15000)) return q;
+    q = { im:new Image(), ok:false }; lev.quadros.set(ch, q);
+    q.im.onload = ()=>{ q.ok = true; levPinta(); }; q.im.onerror = ()=>{ q.falhou = Date.now(); };
+    q.im.src = `${MAPA_BASE}World_Imagery/MapServer/tile/${z}/${r}/${c}`;
+    if(lev.quadros.size > 400) lev.quadros.delete(lev.quadros.keys().next().value);
+    return q;
+  }
+  function levPinta(){ if(lev && !lev.quadroPedido) lev.quadroPedido = requestAnimationFrame(()=>{ if(!lev) return; lev.quadroPedido = 0; levDesenha(); }); }
+  function levDesenha(){
+    const cv = lev.cv, W = cv.clientWidth, H = cv.clientHeight, d = Math.min(3, window.devicePixelRatio || 1); if(!W || !H) return;
+    if(cv.width !== Math.round(W*d) || cv.height !== Math.round(H*d)){ cv.width = Math.round(W*d); cv.height = Math.round(H*d); }
+    const g = cv.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.fillStyle = '#DAD7CC'; g.fillRect(0,0,W,H);
+    const z = Math.max(2, Math.min(levTeto(), Math.round(lev.z+0.4))), n = 2**z, a = levChao(0,0), b = levChao(W,H), lado = levMundo()/n;
+    for(let r=Math.max(0,Math.floor(a.y*n)); r<=Math.min(n-1,Math.floor(b.y*n)); r++) for(let c=Math.max(0,Math.floor(a.x*n)); c<=Math.min(n-1,Math.floor(b.x*n)); c++){
+      const p = levTela({ x:c/n, y:r/n }), q = levQuadro(z, r, c);
+      if(q.ok){ g.drawImage(q.im, p.x, p.y, lado+0.6, lado+0.6); continue; }
+      for(let k=1;k<=6 && z-k>=2;k++){ const f = 2**k, v = lev.quadros.get((z-k)+'/'+Math.floor(r/f)+'/'+Math.floor(c/f)); if(v && v.ok){ const s = 256/f; g.drawImage(v.im, (c%f)*s, (r%f)*s, s, s, p.x, p.y, lado+0.6, lado+0.6); break; } }
+    }
+    g.lineJoin = g.lineCap = 'round';
+    const linha = (p, fecha, cor, larg)=>{ if(p.length < 2) return; g.beginPath(); p.forEach((q,i)=>i ? g.lineTo(q.x,q.y) : g.moveTo(q.x,q.y)); if(fecha) g.closePath(); g.lineWidth = larg+3; g.strokeStyle = 'rgba(0,0,0,0.6)'; g.stroke(); g.lineWidth = larg; g.strokeStyle = cor; g.stroke(); };
+    const placa = (t, x, y, cor)=>{ g.font = '600 12px Inter, Arial, sans-serif'; const w = g.measureText(t).width+8; g.fillStyle = cor || 'rgba(255,255,255,0.92)'; g.fillRect(x-w/2, y-9, w, 18); g.fillStyle = cor ? '#fff' : '#1B1B1B'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y+0.5); };
+    const pv = levVertGeo().map(p=>levTela(levMerc(p.lat,p.lon))), t = lev.trilha, pt = t ? t.map(p=>levTela(levMerc(p.lat,p.lon))) : [];
+    if(pv.length > 2 && !t){ g.beginPath(); pv.forEach((q,i)=>i ? g.lineTo(q.x,q.y) : g.moveTo(q.x,q.y)); g.closePath(); g.fillStyle = 'rgba(255,225,77,0.16)'; g.fill(); }
+    linha(pv, pv.length > 2 && !t, '#FFE14D', 3);
+    if(t) linha((pv.length ? [pv[pv.length-1]] : []).concat(pt), false, '#FF8A1E', 4);
+    if(!t && !lev.medida && pv.length < 60) pv.forEach((q,i)=>{ const j = (i+1)%pv.length; if(pv.length < 2 || (pv.length === 2 && i)) return; const o = pv[j]; if(Math.hypot(o.x-q.x,o.y-q.y) > 85) placa(levTam(distance(vertices[i],vertices[j])), (q.x+o.x)/2, (q.y+o.y)/2); });
+    const bola = (q, r, cor, borda)=>{ g.beginPath(); g.arc(q.x,q.y,r,0,7); g.fillStyle = cor; g.fill(); g.lineWidth = 2; g.strokeStyle = borda; g.stroke(); };
+    pv.forEach((q,i)=>{ const marcado = !(vertices[i].gps && vertices[i].gps.tipo === 'trilha'); bola(q, marcado ? 6 : 3, marcado ? '#fff' : '#FFE14D', marcado ? '#C00000' : '#333'); if(marcado && pv.length < 60) placa(vLabel(i), q.x, q.y-19); });
+    pt.forEach((q,i)=>{ if(t[i].fixo) bola(q, 6, '#fff', '#C00000'); });
+    if(lev.medida){ const m = lev.medida.map(p=>levTela(levMerc(p.lat,p.lon))), u = lev.medida.map(levUTM); linha(m, false, '#36D1FF', 3); m.forEach((q,i)=>{ bola(q, 6, '#36D1FF', '#0B3B4A'); if(i) placa(fmt(distance(u[i-1],u[i]))+' m', (q.x+m[i-1].x)/2, (q.y+m[i-1].y)/2, '#0B4A5E'); }); }
+    if(lev.pos){ const q = levTela(levMerc(lev.pos.lat,lev.pos.lon)), r = lev.pos.prec/(40075016.7*Math.cos(lev.pos.lat*RAIO))*levMundo(); g.beginPath(); g.arc(q.x,q.y,Math.min(r,3000),0,7); g.fillStyle = 'rgba(40,120,255,0.16)'; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(40,120,255,0.7)'; g.stroke(); bola(q, 8, '#2878FF', '#fff'); }
+  }
+  function levDedos(){
+    const cv = lev.cv, dd = lev.dedos; let anda = 0, pinca = null;
+    const pos = ev=>{ const r = cv.getBoundingClientRect(); return { x:ev.clientX-r.left, y:ev.clientY-r.top }; };
+    const par = ()=>{ const [a,b] = [...dd.values()]; return { x:(a.x+b.x)/2, y:(a.y+b.y)/2, d:Math.max(10, Math.hypot(a.x-b.x,a.y-b.y)) }; };
+    cv.addEventListener('pointerdown', ev=>{ try{ cv.setPointerCapture(ev.pointerId); }catch(e){} dd.set(ev.pointerId, pos(ev)); if(dd.size === 1) anda = 0; else { anda = 99; pinca = dd.size === 2 ? par() : null; } });
+    cv.addEventListener('pointermove', ev=>{
+      if(!dd.has(ev.pointerId)) return;
+      const p = pos(ev), v = dd.get(ev.pointerId); dd.set(ev.pointerId, p);
+      if(dd.size === 1){ anda += Math.hypot(p.x-v.x, p.y-v.y); if(anda < 8) return; lev.x -= (p.x-v.x)/levMundo(); lev.y -= (p.y-v.y)/levMundo(); }
+      else if(dd.size === 2 && pinca){ const n = par(), chao = levChao(pinca.x, pinca.y); lev.z = Math.max(3, Math.min(21, lev.z + Math.log2(n.d/pinca.d))); const c2 = levChao(n.x, n.y); lev.x += chao.x-c2.x; lev.y += chao.y-c2.y; pinca = n; }
+      lev.segue = false; $('lev-eu').classList.remove('ativo'); levPinta();
+    });
+    const solta = ev=>{
+      if(!dd.delete(ev.pointerId)) return;
+      pinca = dd.size === 2 ? par() : null;
+      if(ev.type !== 'pointerup' || dd.size || anda >= 8 || !lev.medida) return;
+      const p = pos(ev), perto = levVertGeo().concat(lev.pos ? [lev.pos] : []).map(q=>({ q, t:levTela(levMerc(q.lat,q.lon)) })).map(o=>({ q:o.q, d:Math.hypot(o.t.x-p.x, o.t.y-p.y) })).sort((a,b)=>a.d-b.d)[0];
+      const g = perto && perto.d < 24 ? perto.q : levGeo(levChao(p.x,p.y));
+      if(!vertices.length && !lev.pos) lev.mc = Math.floor((g.lon+180)/6)*6-177;
+      lev.medida.push({ lat:g.lat, lon:g.lon }); levAtualiza();
+    };
+    ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t, solta));
+    ['gesturestart','gesturechange'].forEach(t=>cv.addEventListener(t, ev=>ev.preventDefault()));
+  }
+
+  // ---- croqui ----
+  function gravaNome(nome){
+    if(nome === $('f-nome').value.trim()) return;
+    $('f-nome').value = nome; ['input','change'].forEach(t=>$('f-nome').dispatchEvent(new Event(t, { bubbles:true })));
+  }
+  function levFolhaCroqui(){
+    const f = novo('div','lev-folha','cel-folha', `<div><div style="font-weight:600; font-size:16px;">Croqui para o cliente</div><label style="margin-top:12px">Nome do imóvel ou do cliente</label><input type="text" id="lev-nome" style="font-size:16px" autocomplete="off" autocapitalize="words">
+      <button class="btn btn-export" data-c="sat">Croqui com satélite</button><button class="btn btn-export" data-c="liso">Croqui sem imagem</button><button class="btn btn-doc" data-c="kml">Arquivo KML</button><div id="lev-cmsg" role="status" style="min-height:20px; margin-top:8px; color:var(--ink-soft);"></div><button class="btn btn-doc" data-c="fecha">Fechar</button></div>`);
+    document.body.appendChild(f); $('lev-nome').value = $('f-nome').value;
+    f.addEventListener('click', async ev=>{
+      const b = ev.target.closest('button'); if(!b) return;
+      if(b.dataset.c === 'fecha'){ gravaNome($('lev-nome').value.trim()); f.remove(); return; }
+      gravaNome($('lev-nome').value.trim());
+      const bs = f.querySelectorAll('button'); bs.forEach(x=>x.disabled = true); $('lev-cmsg').textContent = b.dataset.c === 'sat' ? 'Baixando a imagem e montando o croqui…' : 'Montando o arquivo…';
+      try{
+        await new Promise(r=>setTimeout(r, 30));
+        const r = b.dataset.c === 'kml' ? await exportKML(true) : await croquiPDF(b.dataset.c === 'sat');
+        f.remove(); if(r.aviso) alert(r.aviso); await celEntregar([r]);
+      }catch(e){ bs.forEach(x=>x.disabled = false); if($('lev-cmsg')) $('lev-cmsg').textContent = 'Não foi possível gerar: ' + e.message; }
+    });
+  }
 
   // ao terminar uma etapa do imóvel, vai direto pra seguinte
   secs.imovel.forEach((s,i)=>{
@@ -14417,6 +14920,12 @@ if(celToque) (function(){
   window.addEventListener('popstate', ()=>{
     if(ignoraPop){ ignoraPop = false; return; }
     if(!app()) return;
+    if(lev){ // voltar fecha primeiro a janela de cima e só depois o levantamento
+      history.pushState({ cel:1 }, '');
+      const j = $('cel-arquivos'), c = $('gps-cancelar'), k = $('lev-folha');
+      if(j) Array.from(j.querySelectorAll('button')).pop().click(); else if(c) c.click(); else if(k) k.remove(); else levFechar();
+      return;
+    }
     const folha = $('gps-cancelar');
     if(folha){ folha.click(); ir(onde.aba, onde.sec); return; }
     voltar();

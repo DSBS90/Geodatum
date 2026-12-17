@@ -1,6 +1,6 @@
 // Guarda o programa no aparelho para abrir sem internet.
 // Com internet, busca sempre a versão nova do index.html.
-const CACHE = 'geodatum-v5';
+const CACHE = 'geodatum-v6';
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
 const LETRAS = 'https://cdn.jsdelivr.net/fontsource/fonts/';
 const ARQUIVOS = [
